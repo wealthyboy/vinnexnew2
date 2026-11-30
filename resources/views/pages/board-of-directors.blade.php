@@ -21,77 +21,24 @@
     </ol>
 </nav>
 
-<div style="background-color: #fff;">
+<section class="bg-white py-5" aria-label="Board members">
     <div class="container">
-        <!-- Head of the Company -->
-        <div class="row justify-content-center mt-5 mb-5">
-            <div class="col-md-8 board-member">
-                <div class="d-flex justify-content-center">
-                   <img title="SENIOR ROYAL HIGH CHIEF IYADUA VINCENT IGIETEMHO (SRHC)" class="img-fluid  board-image-height" src="/images/banners/ceo_vinnex_Services.jpeg" alt="Head of the Company">
-                </div>
-                <h3 class="mt-3">SENIOR ROYAL HIGH CHIEF IYADUA VINCENT IGIETEMHO (SRHC)</h3>
-                <p><strong>Position:</strong>CEO </p>
-                <p>Is the Chairman and Chief Executive Officer (CEO) of VISL, an experienced and erudite businessman. He holds a second-class upper bachelor's degree
-                    in Business Administration from the prestigious University of Benin, Edo State, Nigeria. Furthermore, he has pursued higher education, earning a Master's degree in Diplomacy and Strategic Studies from the University of Lagos (Akoka).
-                    Over the years, Mr. Iyadua has made significant strides in the marine industry. Collaborating with a team of experts, his focus lies in minimizing risks associated with transactions, streamlining manpower, and enhancing the profitability of our operations.
-                    Beyond his professional achievements, Mr. Iyadua finds fulfillment in his personal life as well. He is happily married and blessed with children.
-                    With Mr. Iyadua at the helm, we are poised for continued success and growth in the marine industry.</p>
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <article class="h-100 rounded bg-light p-4">
+                    <p class="primary-color font-weight-bold text-uppercase mb-2">Board Member</p>
+                    <h2 class="h4 mb-0">SRHC Iyadua V. Igietemho</h2>
+                </article>
             </div>
-        </div>
-        <!-- Other Board Members -->
-        <div class="row mt-5">
-            <div class="col-md-4 board-member">
-                <!-- <img src="member1.jpg" alt="Board Member"> -->
-                <h4>MRS. BLESSING O. IGIETEMHO</h4>
-                <p><strong>Position:</strong> HR</p>
-                <p>
-                    Holds the vital role of Human Resource Manager within our organization. She is a graduate of Enugu State University of Science and Technology, where she obtained a second-class lower division degree in Sociology.
-                    With a wealth of experience in human resource and office management, Mrs. Blessing has honed her skills through years of service with reputable multinational companies. Her intelligence and expertise make her a valuable asset to our team.
-                    Beyond her professional accomplishments, Mrs. Blessing is a dedicated wife and loving mother to her children. Her commitment and capabilities ensure that our company's human resources are managed with utmost precision and care.
-                </p>
+            <div class="col-md-6 mb-4">
+                <article class="h-100 rounded bg-light p-4">
+                    <p class="primary-color font-weight-bold text-uppercase mb-2">Board Member</p>
+                    <h2 class="h4 mb-0">Mrs Blessing O. Igietemho</h2>
+                </article>
             </div>
-            <div class="col-md-4 board-member">
-                <div class="d-flex justify-content-center">
-                <img src="/images/banners/john_vinnex_Sevices.jpeg" class="img-fluid" alt="Board Member">
-                </div>
-                <h4>MR OMOUGHIE JOHN</h4>
-                <p><strong>Position:</strong> Manager</p>
-                <p>
-                    with a Second Class Upper division in Bachelor of Science Sociology and Anthropology from the University of Benin,
-                    Edo State Nigeria. An experience operational expert with a large team force.
-                    Happily married with three Children.
-                </p>
-            </div>
-
-            <div class="col-md-4 board-member">
-                <div class="d-flex justify-content-center">
-                <img src="/images/banners/Christian_vinnexservices.jpeg" class="img-fluid" alt="Board Member">
-                </div>
-                <h4>MR IGIETEMHO CHRISTIAN</h4>
-                <p><strong>Position:</strong> CMO</p>
-               
-
-                <p>
-                Mr. Igietemho Christian, a political science graduate from the University of Nigeria, Nsukka (UNN), hails from Edo State. He currently holds the position of Bunker Manager at VINNEXINVESTMENT SERVICES LIMITED. His primary objective is to facilitate connections between the company and potential clients in need of bunkers, ensuring prompt service delivery to vessels and enhancing overall profitability.
-                </p>
-            </div>
-           
-        </div>
-        <div class="row mt-3 mb-5">
-           
-            <div class="col-md-4 board-member">
-                <!-- <img src="member5.jpg" alt="Board Member"> -->
-                <h4>CAPT. ALEGBELEYE OLUWASEUN PETER</h4>
-                <p><strong>Position:</strong> CAPT</p>
-                <p>
-                    With over 15 years cognate experience in the oil and gas industry. He has worked with several organizations and has very good understanding of Nigerian territorial waters. He holds degrees in Navigation and had other professional training in Fire prevention and fighting Proficiency in Medical Care, Training in first Aid, Oil Tanker Familiarization, Personal Survival Training, Personal Safety and Social Responsibility, Global Maritime Distres and Safety System (GMDSS) life Boat, Appa Radar Training, International Safety Management (ISM) code all at the Regional Maritime Academy, Accra, Ghana. He is the operation/Technical Director with responsibility to over see the operation of the vessel at
-                    all times.
-                </p>
-            </div>
-          
         </div>
     </div>
-</div>
+</section>
 
 @endsection
 @section('page-scripts')

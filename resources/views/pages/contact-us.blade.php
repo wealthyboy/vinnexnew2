@@ -32,7 +32,7 @@
                         <h3>Contact information</h3>
                     </div>
                     <ul class="info">
-                        <li><strong>Address</strong> 8 Payne Crescent Apapa, Lagos,Nigeria. Nigeria</li>
+                        <li><strong>Address</strong> 34 Payne Crescent, Apapa, Lagos, Nigeria</li>
                         <li><strong>Email</strong> <a href="#">info@vinnexservices.com / bunkers@vinnexservices.com</a></li>
                         <li><strong>Phone</strong> +234 8178765125,+234 906 892 5416</li>
 

@@ -87,20 +87,6 @@ class HomeController
         $page_title = "Ship bunker services in nigeria";
         $page_meta_description = "We provide bunkers and other marine-related services to all types of ships, including dry/wet cargo import and export ships, as well as any other seafaring vessel, in a safe, efficient, and responsible manner in line with the regulations promoting sustainable development in the industry.";
 
-        $brands = [
-            "/images/client-vinnex/cropped-dms_logo-300x96.png" => 'daddo maritime',
-            "/images/client-vinnex/aaranologo-dark2-removebg-preview-1.png" => "Aa rono",
-            "/images/client-vinnex/gava.png" => "Gava",
-            "/images/client-vinnex/logo-seatransport.png" => "sea transport",
-            "/images/client-vinnex/logo.png" => "",
-            "/images/client-vinnex/matrix-logo1.png.crdownload" => "matrix",
-            "/images/client-vinnex/MGMLogofinalCMYK-1.png" => "MGM",
-            "/images/client-vinnex/Monjasa_POS_logo_RGB_2020_Primary.svg" => "mONJASA",
-            "/images/client-vinnex/OrionLogo.svg" => "OrionLogo",
-            "/images/client-vinnex/signflu.jpeg" => "signflu",
-            "/images/client-vinnex/tmo.jpeg" => "TMO",
-        ];
-
         if (!optional($site_status)->make_live) {
             return view(
                 'index',
@@ -108,7 +94,6 @@ class HomeController
                     'sliders' => $sliders,
                     'banners'  => $banners,
                     'posts'  => $posts,
-                    'brands' => $brands,
                     'page_title' => $page_title,
                     'page_meta_description' => $page_meta_description,
 
@@ -120,7 +105,6 @@ class HomeController
                     'sliders',
                     'banners',
                     'posts',
-                    'brands',
                     'page_title',
                     'page_meta_description',
 

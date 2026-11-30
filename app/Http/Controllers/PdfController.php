@@ -2,21 +2,19 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Response;
-use Illuminate\Support\Facades\Storage;
 
 class PdfController extends Controller
 {
     public function downloadPdf()
     {
-        $filePath = public_path('/pdf/vinnex_Services_profile.pdf'); // Adjust the path as necessary
+        $filePath = resource_path('Vinnex_Investment_Services_Revised_Corporate_Brochure.pdf');
 
         if (!file_exists($filePath)) {
             abort(404);
         }
 
-        return Response::download($filePath, 'vinnexservices.pdf', [
+        return Response::download($filePath, 'Vinnex_Investment_Services_Revised_Corporate_Brochure.pdf', [
             'Content-Type' => 'application/pdf',
         ]);
     }

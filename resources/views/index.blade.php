@@ -91,7 +91,7 @@ In Nigeria, ship bunkering services encompass a range of components. These servi
 
 <div class="container-fluid mb-2">
    <div class="row">
-      <div id="tree" title="Discover seamless maritime excellence with Vinnex, offering tailored marine services, reliable diesel bunker supply, expert supply chain management, comprehensive marine security services, quality ship store suppliers, safe ship-to-ship operations, and top-notch deck store supplies for your maritime needs...
+      <div id="tree" title="Vinnex provides diesel bunker supply, fresh water supply, ship-to-ship operations and marine security services for vessels and operators.
 " class="opacity-  back-2">
          <div class="col-md-12">
             <section id="leftBox">
@@ -101,7 +101,7 @@ In Nigeria, ship bunkering services encompass a range of components. These servi
                         <div class="primary-color">Discover Seamless Maritime Excellence with</div>
                         <h2 class="bold-2" title="Vinnex Services: Our Services">Our Services</h2>
                         <p class="mt-4 text-left text-black light-bold">
-                           Discover seamless maritime excellence with Vinnex, offering tailored marine services, reliable diesel bunker supply, expert supply chain management, comprehensive marine security services, quality ship store suppliers, safe ship-to-ship operations, and top-notch deck store supplies for your maritime needs...
+                           Vinnex provides diesel bunker supply, fresh water supply, ship-to-ship operations and marine security services for vessels and operators.
                         </p>
                         <div class="buttons">
                            <a href="/our-services" class="btn btn-primary rounded bold-2">
@@ -124,19 +124,39 @@ In Nigeria, ship bunkering services encompass a range of components. These servi
       <p class="lead">We are proud to work with these great brands</p>
    </div>
 
-   <div class="row g-0">
-      @foreach($brands as $key => $brand)
-      <div itemscope itemtype="https://schema.org/Brand" data-animation-name="fadeInUpShorter" class="col-6 mb-1  col-md-3   p-0 p-1  appear-animate  ">
-         <a class="d-block p-0 border">
-            <div class="d-flex justify-content-center align-items-center bg-white">
-               <div class="d-flex justify-content-center align-items-center text-center image-category">
-                  <img srcset=" {{$key}} 480w, {{$key}} 768w,  {{$key}} 1200w" sizes="(max-width: 480px) 480px, (max-width: 768px) 768px, 1200px" itemprop="image" class="image-class img-fluid" title="VInnex services Clients  {{$brand}}" src="{{ $key }}" alt="{{ $brand }} ">
-               </div>
-            </div>
-         </a>
-      </div>
+   @php
+      $clients = [
+         'Dan Bunkering Ltd' => null,
+         'Smart Tankers' => null,
+         'Monjasa International Bunkering' => 'Monjasa_POS_logo_RGB_2020_Primary.svg',
+         'Sonan Bunkers' => null,
+         'QMF Energy' => null,
+         'Matrixx Energy' => null,
+         'Sing Fuels' => null,
+         'Union Maritime' => null,
+         'Bunker One' => null,
+         'Sahara Energy' => null,
+         'Hydrodive Nigeria Ltd' => null,
+         'AA Rano' => 'aaranologo-dark2-removebg-preview-1.png',
+         'Sea Transport' => 'logo-seatransport.png',
+         'Ibafon Energy' => null,
+         'Orion Marine' => null,
+         'AX Marine Energy' => null,
+      ];
+   @endphp
+
+   <ul class="row list-unstyled">
+      @foreach ($clients as $client => $logo)
+      <li class="col-6 col-md-3 mb-3" itemscope itemtype="https://schema.org/Brand">
+         <div class="h-100 border rounded bg-white p-3 d-flex flex-column align-items-center justify-content-center text-center">
+            @if ($logo)
+               <img class="img-fluid mb-2" style="max-height: 40px" src="/images/client-vinnex/{{ $logo }}" itemprop="image" alt="" loading="lazy">
+            @endif
+            <span itemprop="name">{{ $client }}</span>
+         </div>
+      </li>
       @endforeach
-   </div>
+   </ul>
 
 
 </div>

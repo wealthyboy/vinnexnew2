@@ -37,21 +37,15 @@
                             <!--Column-->
                             <div class="col-lg-6 col-md-6 col-xs-12 column">
                                 <ul class="styled-list-one">
-                                    <li>Marine Services:</li>
-                                    <li>Diesel Bunker Suppliers</li>
-                                    <li>Supply chain management (SCM)</li>
-                                    <li>Transportation and Distribution (Haulage)</li>
-                                    <li>Deck Store Suppliers</li>
+                                    <li>Diesel Bunker Supply</li>
+                                    <li>Fresh Water Supply</li>
                                 </ul>
                             </div>
 
                             <!--Column-->
                             <div class="col-lg-6 col-md-6 col-xs-12 column">
                                 <ul class="styled-list-one">
-                                    <li>Fresh Water Supply</li>
-                                    <li>Lubricant (Lube) Oil Supply</li>
-                                    <li>Ship Store Suppliers</li>
-                                    <li>Ship-to-ship operation (STS)</li>
+                                    <li>Ship-to-Ship Operations</li>
                                     <li>Marine Security Services</li>
                                 </ul>
                             </div>
@@ -79,9 +73,6 @@
                 <article class="inner-box">
                     <h2>Our Goal</h2>
                     <div class="text">
-                        <p>We are well equipped and fully backed by many years of professional practice to handle more than 70 ships annually.</p>
-                        <p>Our capacity for marine services deployment enables us to provide special ship-handling, supply of fresh water, supply of AGO, LPFO Bunker, and other marine services.</p>
-                        <p>We are poised to provide services on a world-class level both locally and internationally with our dynamic and professional team in the field having special know-how in marine services, spares, energy-related logistics and supply chain management, procurement, sales, distribution, haulage, and consultancy to world-class companies.</p>
                         <p>Our goal is to become the leading company in the marine/E&P services industry.</p>
                     </div>
                 </article>
