@@ -14,6 +14,32 @@ class VinnexEditorTest extends TestCase
 {
     private $editorStorage;
 
+    public function test_live_logo_upload_requires_a_single_named_client_and_is_undoable(): void
+    {
+        config(['vinnex_editor.enabled' => true]);
+        Storage::fake('local');
+        Http::fake();
+        $url = '/website-editor/edit';
+        $upload = fn ($instruction, $file) => $this->post($url, [
+            'action' => 'apply', 'version' => 'initial', 'page' => 'home',
+            'instruction' => $instruction, 'logo' => $file,
+        ], ['Accept' => 'application/json']);
+        $upload('Put logo on Dan Bunkering Ltd', UploadedFile::fake()->image('logo.jpg'))->assertUnauthorized();
+        $this->withSession([VinnexEditor::SESSION => 'editor']);
+        $upload('Use for Dan Bunkering and Smart Tankers', UploadedFile::fake()->image('logo.jpg'))->assertUnprocessable();
+        $upload('Put it on Dan Bunkering Ltd', UploadedFile::fake()->createWithContent('bad.png', '<svg/>'))->assertUnprocessable();
+        $result = $upload('Can you put this logo in the Dan Bunkering Ltd side', UploadedFile::fake()->image('logo.jpg'))
+            ->assertOk()->assertJsonPath('layoutChanged', ['home']);
+        VinnexEditor::state(true);
+        $path = VinnexEditor::clientLogo('Dan Bunkering Ltd', null);
+        $this->assertStringStartsWith('/website-editor/logo/', $path);
+        $this->get($path)->assertOk()->assertHeader('Content-Type', 'image/png');
+        $this->postJson($url, ['action' => 'undo', 'version' => $result->json('version')])
+            ->assertOk()->assertJsonPath('layoutChanged', ['home']);
+        $this->get($path)->assertNotFound();
+        Http::assertNothingSent();
+    }
+
     protected function setUp(): void
     {
         parent::setUp();

@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\UserController;
 
 Route::prefix('website-editor')->group(function () {
+    Route::get('logo/{id}', 'VinnexEditorController@logo')->where('id', '[a-f0-9]{64}')->name('vinnex-editor.logo');
     Route::get('login', 'VinnexEditorController@login')->name('vinnex-editor.login');
     Route::post('login', 'VinnexEditorController@authenticate');
     Route::post('logout', 'VinnexEditorController@logout')->name('vinnex-editor.logout');

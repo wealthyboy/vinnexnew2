@@ -9,6 +9,38 @@ use RuntimeException;
 
 final class VinnexEditor
 {
+    public const CLIENTS = [
+        'Dan Bunkering Ltd' => null, 'Smart Tankers' => null,
+        'Monjasa International Bunkering' => 'Monjasa_POS_logo_RGB_2020_Primary.svg',
+        'Sonan Bunkers' => null, 'QMF Energy' => null, 'Matrixx Energy' => null, 'Sing Fuels' => null,
+        'Union Maritime' => null, 'Bunker One' => null, 'Sahara Energy' => null, 'Hydrodive Nigeria Ltd' => null,
+        'AA Rano' => 'aaranologo-dark2-removebg-preview-1.png', 'Sea Transport' => 'logo-seatransport.png',
+        'Ibafon Energy' => null, 'Orion Marine' => null, 'AX Marine Energy' => null,
+    ];
+
+    public static function logoKey(string $client): string
+    {
+        return 'client_logo_'.Str::slug($client, '_');
+    }
+
+    public static function logoTarget(string $instruction): ?string
+    {
+        $haystack = ' '.Str::slug($instruction, ' ').' ';
+        $matches = [];
+        foreach (array_keys(self::CLIENTS) as $client) {
+            $name = preg_replace('/ ltd$/', '', Str::slug($client, ' '));
+            if (str_contains($haystack, ' '.$name.' ')) $matches[] = $client;
+        }
+        return count($matches) === 1 ? $matches[0] : null;
+    }
+
+    public static function clientLogo(string $client, ?string $default): ?string
+    {
+        $id = self::publicSettings()[self::logoKey($client)] ?? null;
+        if (is_string($id) && preg_match('/\A[a-f0-9]{64}\z/', $id)) return route('vinnex-editor.logo', ['id' => $id], false);
+        return $default === null ? null : '/images/client-vinnex/'.$default;
+    }
+
     private const EMPTY_COPY_MARKER = '[[VINNEX_EMPTY_COPY]]';
     private const WORKER_GUIDANCE = 'Edit Vinnex Services only. Understand plain language, typos and shorthand in instructions or existing-text references. Preserve explicitly quoted replacement text. When unsure which field is meant, make no change. For removing all text from a copy field, use [[VINNEX_EMPTY_COPY]] as its entire value. A current value of [[VINNEX_EMPTY_COPY]] means blank.';
     private const WORKER_INSTRUCTION_BYTES = 4000;

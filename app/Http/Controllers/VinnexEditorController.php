@@ -121,14 +121,21 @@ final class VinnexEditorController extends Controller
                 if (!is_string($page) || !in_array($page, VinnexEditor::PAGES, true) || !is_string($instruction) || trim($instruction) === '') {
                     return $this->reply(['error' => 'Enter a valid instruction for an editable page.'], 422);
                 }
-                $schema = VinnexEditor::schema($page, $instruction);
-                $exact = VinnexEditor::exactCopyRemoval($page, $instruction, $current['settings']);
-                $proposal = $exact ?? $editor->propose($instruction, $current['settings'], $schema);
-                $changes = [];
-                foreach ($proposal['settings'] as $key => $value) {
-                    if (!isset($schema[$key])) throw new InvalidArgumentException('The edit is outside this page’s supported fields.');
-                    $value = VinnexEditor::value($value, $schema[$key]);
-                    if ($value !== ($current['settings'][$key] ?? $schema[$key]['default'] ?? null)) $changes[$key] = $value;
+                if ($request->file('logo') !== null || $request->has('logo')) {
+                    $client = $page === 'home' ? VinnexEditor::logoTarget($instruction) : null;
+                    if ($client === null) throw new InvalidArgumentException('Open the homepage and name exactly one client, for example: Put this logo on Dan Bunkering Ltd');
+                    $changes = [VinnexEditor::logoKey($client) => $this->saveLogo($request)];
+                    $exact = ['summary' => 'Updated the logo for '.$client.'.'];
+                } else {
+                    $schema = VinnexEditor::schema($page, $instruction);
+                    $exact = VinnexEditor::exactCopyRemoval($page, $instruction, $current['settings']);
+                    $proposal = $exact ?? $editor->propose($instruction, $current['settings'], $schema);
+                    $changes = [];
+                    foreach ($proposal['settings'] as $key => $value) {
+                        if (!isset($schema[$key])) throw new InvalidArgumentException('The edit is outside this page’s supported fields.');
+                        $value = VinnexEditor::value($value, $schema[$key]);
+                        if ($value !== ($current['settings'][$key] ?? $schema[$key]['default'] ?? null)) $changes[$key] = $value;
+                    }
                 }
                 if (!$changes) return $this->reply($this->payload($current) + ['message' => 'No live change. No editable fields were changed.']);
                 $next = VinnexEditor::update($version, static function (array $state) use ($changes): array {
@@ -149,6 +156,13 @@ final class VinnexEditorController extends Controller
                 $default = VinnexEditor::defaults($scope);
                 if (($current['settings'][$key] ?? $default) !== ($next['settings'][$key] ?? $default)) $layouts[] = $scope;
             }
+            foreach (array_keys(VinnexEditor::CLIENTS) as $client) {
+                $key = VinnexEditor::logoKey($client);
+                if (($current['settings'][$key] ?? null) !== ($next['settings'][$key] ?? null)) {
+                    if (!in_array('home', $layouts, true)) $layouts[] = 'home';
+                    break;
+                }
+            }
             return $this->reply($this->payload($next) + ['message' => $message, 'layoutChanged' => $layouts, 'reload' => true]);
         } catch (InvalidArgumentException $error) {
             return $this->reply(['error' => $error->getMessage().' No live change was made.'], 422);
@@ -163,5 +177,46 @@ final class VinnexEditorController extends Controller
             }
             return $this->reply(['error' => 'The AI editor is temporarily unavailable.'], 502);
         }
+    }
+
+    private function saveLogo(Request $request): string
+    {
+        $file = $request->file('logo');
+        if (!$file instanceof \Illuminate\Http\UploadedFile || !$file->isValid() || $file->getSize() > 5 * 1024 * 1024) {
+            throw new InvalidArgumentException('Attach one image under 5 MB');
+        }
+        $info = @getimagesize($file->getPathname());
+        if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true) || $info[0] > 2400 || $info[1] > 2400) {
+            throw new InvalidArgumentException('Use a JPG, PNG or WebP image up to 2400 × 2400 pixels');
+        }
+        if (!function_exists('imagecreatefromstring')) throw new RuntimeException('Image processing is unavailable.');
+        $image = @imagecreatefromstring(file_get_contents($file->getPathname()));
+        if (!$image) throw new InvalidArgumentException('The image could not be decoded');
+        imagealphablending($image, false);
+        imagesavealpha($image, true);
+        ob_start();
+        try { $encoded = imagepng($image); } finally { $bytes = ob_get_clean(); }
+        if (!$encoded || !$bytes) throw new RuntimeException('Image encoding failed.');
+        $id = hash('sha256', $bytes);
+        $disk = Storage::disk('local');
+        $path = 'vinnex-editor/logos/'.$id.'.png';
+        if (!$disk->exists($path) && !$disk->put($path, $bytes)) throw new RuntimeException('Could not store client logo.');
+        return $id;
+    }
+
+    public function logo(string $id)
+    {
+        abort_unless(preg_match('/\A[a-f0-9]{64}\z/', $id), 404);
+        $settings = VinnexEditor::state()['settings'];
+        $published = false;
+        foreach (array_keys(VinnexEditor::CLIENTS) as $client) {
+            if (($settings[VinnexEditor::logoKey($client)] ?? null) === $id) $published = true;
+        }
+        $disk = Storage::disk('local');
+        $path = 'vinnex-editor/logos/'.$id.'.png';
+        if (!$published || !$disk->exists($path)) return response('', 404)->header('Cache-Control', 'no-store');
+        return response()->file($disk->path($path), [
+            'Content-Type' => 'image/png', 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'no-store',
+        ]);
     }
 }

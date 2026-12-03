@@ -21,10 +21,11 @@
   const style = document.getElementById('vinnex-theme-stylesheet') || document.createElement('style');
   const MAX_FILES = 5, MAX_SIZE = 10 * 1024 * 1024, MAX_TOTAL = 30 * 1024 * 1024;
   const allowed = /\.(pdf|png|jpe?g|webp|docx|txt)$/i;
-  const editHelp = 'Edit text, add, move, or remove sections on this page, or change site-wide styles. Changes go live immediately.';
+  const editHelp = 'Edit this page or change site-wide styles. On Home, drop a logo and tell us which client to update.';
   let attachments = [], csrf = '', loading = false, dragDepth = 0;
   let mode = 'edit', canUndo = false, version = null;
   const inputByMode = { edit: '', notes: '' };
+  const filesByMode = { edit: [], notes: [] };
 
   function scrollConversation() {
     log.scrollTop = log.scrollHeight;
@@ -54,7 +55,9 @@
   function setMode(next) {
     if (loading || next === mode) return;
     inputByMode[mode] = message.value;
+    filesByMode[mode] = attachments;
     mode = next;
+    attachments = filesByMode[mode];
     message.value = inputByMode[mode];
     const editing = mode === 'edit';
     editMode.setAttribute('aria-pressed', String(editing));
@@ -63,7 +66,9 @@
     message.placeholder = editing ? 'Describe what you want to change' : 'Write a private note or attach files';
     submit.textContent = editing ? 'Apply live' : 'Save note';
     hint.textContent = editing ? 'Enter to apply · Shift+Enter for new line' : 'Enter to save · Shift+Enter for new line';
-    fileInput.parentElement.hidden = previews.hidden = editing;
+    fileInput.multiple = !editing;
+    fileInput.accept = editing ? '.png,.jpg,.jpeg,.webp' : '.pdf,.png,.jpg,.jpeg,.webp,.docx,.txt';
+    renderPreviews();
     showError();
     updateSubmit();
   }
@@ -110,8 +115,20 @@
     });
   }
   function addFiles(files) {
-    if (loading || mode !== 'notes') return;
+    if (loading) return;
     showError();
+    if (mode === 'edit') {
+      const file = files[0];
+      if (root.dataset.page !== 'home') { showError('Open the homepage to update a client logo.'); return; }
+      if (files.length !== 1 || !/\.(png|jpe?g|webp)$/i.test(file.name) || !file.size || file.size > 5 * 1024 * 1024) {
+        showError('Attach one JPG, PNG or WebP logo under 5 MB.');
+      } else {
+        attachments = [file];
+      }
+      fileInput.value = '';
+      renderPreviews(); updateSubmit();
+      return;
+    }
     for (const file of Array.from(files)) {
       if (!allowed.test(file.name)) { showError('Unsupported file type: ' + file.name); continue; }
       if (!file.size || file.size > MAX_SIZE) { showError('Each attachment must be under 10 MB: ' + file.name); continue; }
@@ -129,12 +146,19 @@
     if (!response.ok || !result) throw new Error(result?.error || 'The editor could not complete this request.');
     return result;
   }
-  async function themeRequest(action, values = {}) {
+  async function themeRequest(action, values = {}, logo = null) {
     const options = action ? {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf },
       body: JSON.stringify({ action, csrf, ...values }),
     } : {};
+    if (logo) {
+      const data = new FormData();
+      Object.entries({action, ...values}).forEach(([key, value]) => data.append(key, value));
+      data.append('logo', logo);
+      delete options.headers['Content-Type'];
+      options.body = data;
+    }
     const response = await fetch(root.dataset.themeEndpoint, { ...options, cache: 'no-store', credentials: 'same-origin' });
     if (response.status === 401) { csrf = ''; throw new Error('Your editor session has expired. Sign in again.'); }
     const result = await response.json().catch(() => null);
@@ -206,11 +230,13 @@
     log.appendChild(status);
     scrollConversation();
     try {
-      const result = await themeRequest('apply', { instruction, page: root.dataset.page, version });
+      const result = await themeRequest('apply', { instruction, page: root.dataset.page, version }, attachments[0]);
       const notice = result.message || 'Live site updated.';
       addMessage(instruction, 'user');
       addMessage(notice, 'system');
       if (message.value.trim() === instruction) message.value = '';
+      attachments = [];
+      renderPreviews();
       await showPublishedChanges(result);
     } finally {
       status.remove();
@@ -270,7 +296,6 @@
   dropzone.addEventListener('drop', event => {
     event.preventDefault(); dragDepth = 0; dropzone.classList.remove('vinnex-ai-dragover');
     if (event.dataTransfer?.files?.length) {
-      setMode('notes');
       addFiles(event.dataTransfer.files);
     }
   });

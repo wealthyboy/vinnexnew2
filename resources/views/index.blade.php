@@ -128,32 +128,16 @@
    </div>
 
    @php
-      $clients = [
-         'Dan Bunkering Ltd' => null,
-         'Smart Tankers' => null,
-         'Monjasa International Bunkering' => 'Monjasa_POS_logo_RGB_2020_Primary.svg',
-         'Sonan Bunkers' => null,
-         'QMF Energy' => null,
-         'Matrixx Energy' => null,
-         'Sing Fuels' => null,
-         'Union Maritime' => null,
-         'Bunker One' => null,
-         'Sahara Energy' => null,
-         'Hydrodive Nigeria Ltd' => null,
-         'AA Rano' => 'aaranologo-dark2-removebg-preview-1.png',
-         'Sea Transport' => 'logo-seatransport.png',
-         'Ibafon Energy' => null,
-         'Orion Marine' => null,
-         'AX Marine Energy' => null,
-      ];
+      $clients = \App\Support\VinnexEditor::CLIENTS;
    @endphp
 
    <ul class="row list-unstyled">
       @foreach ($clients as $client => $logo)
+      @php($logo = \App\Support\VinnexEditor::clientLogo($client, $logo))
       <li class="col-6 col-md-3 mb-3" itemscope itemtype="https://schema.org/Brand">
          <div class="h-100 border rounded bg-white p-3 d-flex flex-column align-items-center justify-content-center text-center">
             @if ($logo)
-               <img class="img-fluid mb-2" style="max-height: 40px" src="/images/client-vinnex/{{ $logo }}" itemprop="image" alt="" loading="lazy">
+               <img class="img-fluid mb-2" style="max-height: 40px" src="{{ $logo }}" itemprop="image" alt="" loading="lazy">
             @endif
             <span itemprop="name">{{ $client }}</span>
          </div>
