@@ -9,6 +9,10 @@ use RuntimeException;
 
 final class VinnexEditor
 {
+    private const EMPTY_COPY_MARKER = '[[VINNEX_EMPTY_COPY]]';
+    private const WORKER_GUIDANCE = 'Edit Vinnex Services only. Understand plain language, typos and shorthand in instructions or existing-text references. Preserve explicitly quoted replacement text. When unsure which field is meant, make no change. For removing all text from a copy field, use [[VINNEX_EMPTY_COPY]] as its entire value. A current value of [[VINNEX_EMPTY_COPY]] means blank.';
+    private const WORKER_INSTRUCTION_BYTES = 4000;
+
     public const SESSION = 'vinnex_editor_user';
     public const PAGES = ['/' => 'home', 'home' => 'home', 'ship-bunker-services-in-nigeria' => 'home', 'about-us' => 'about', 'our-services' => 'services', 'board-of-directors' => 'board', 'contact-us' => 'contact'];
     public const SECTIONS = ['hero' => 'Hero banner', 'seo' => 'Ship bunkering overview (required)', 'intro' => 'About Vinnex', 'services' => 'Our services', 'clients' => 'Clients', 'contact' => 'Contact', 'brochure' => 'Brochure'];
@@ -196,6 +200,14 @@ final class VinnexEditor
 
     public function propose(string $instruction, array $settings, array $schema): array
     {
+        $instruction = self::WORKER_GUIDANCE."\n\n".$instruction;
+        if (strlen($instruction) > self::WORKER_INSTRUCTION_BYTES) {
+            throw new InvalidArgumentException('This message is too long for the AI service. Split it into shorter messages.');
+        }
+        $current = array_intersect_key($settings, $schema);
+        foreach ($current as $key => $value) {
+            if (($schema[$key]['type'] ?? null) === 'copy' && $value === '') $current[$key] = self::EMPTY_COPY_MARKER;
+        }
         $token = config('vinnex_editor.agent_token');
         if (!$token) {
             $path = config('vinnex_editor.agent_env');
@@ -206,12 +218,18 @@ final class VinnexEditor
         if (!$port || !is_string($token) || !preg_match('/\A[!-~]{16,256}\z/', $token)) throw new RuntimeException('AI worker is not configured.');
         $response = Http::withToken($token)->timeout(55)->withOptions(['connect_timeout' => 3, 'allow_redirects' => false, 'proxy' => ''])
             ->post('http://127.0.0.1:'.$port.'/v1/bervas-theme', [
-                'instruction' => 'Act only on the supplied Vinnex Services website fields and preserve the Vinnex identity. '.$instruction,
-                'settings' => (object) array_intersect_key($settings, $schema),
+                'instruction' => $instruction,
+                'settings' => (object) $current,
                 'schema' => (object) $schema,
             ])->throw();
         $proposal = $response->json();
         if (!is_array($proposal) || !is_string($proposal['summary'] ?? null) || !is_array($proposal['settings'] ?? null)) throw new RuntimeException('Invalid worker response.');
+        foreach ($proposal['settings'] as $key => $value) {
+            if (($schema[$key]['type'] ?? null) !== 'copy' || !is_string($value) || !str_contains($value, self::EMPTY_COPY_MARKER)) continue;
+            if ($value !== self::EMPTY_COPY_MARKER) throw new InvalidArgumentException('The editor could not interpret the requested text removal.');
+            $proposal['settings'][$key] = '';
+        }
+        $proposal['summary'] = str_replace(self::EMPTY_COPY_MARKER, '(blank)', $proposal['summary']);
         return $proposal;
     }
 

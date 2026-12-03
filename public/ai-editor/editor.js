@@ -60,7 +60,7 @@
     editMode.setAttribute('aria-pressed', String(editing));
     notesMode.setAttribute('aria-pressed', String(!editing));
     modeNote.textContent = editing ? editHelp : 'Save a private note or upload a file. Notes and files are not sent to the AI.';
-    message.placeholder = editing ? 'E.g. Change the homepage heading to Ship with confidence' : 'Write a private note or attach files';
+    message.placeholder = editing ? 'Describe what you want to change' : 'Write a private note or attach files';
     submit.textContent = editing ? 'Apply live' : 'Save note';
     hint.textContent = editing ? 'Enter to apply · Shift+Enter for new line' : 'Enter to save · Shift+Enter for new line';
     fileInput.parentElement.hidden = previews.hidden = editing;

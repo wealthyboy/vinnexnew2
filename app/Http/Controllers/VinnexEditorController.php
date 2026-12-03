@@ -118,7 +118,7 @@ final class VinnexEditorController extends Controller
             } elseif ($action === 'apply') {
                 $page = $request->input('page');
                 $instruction = $request->input('instruction');
-                if (!is_string($page) || !in_array($page, VinnexEditor::PAGES, true) || !is_string($instruction) || trim($instruction) === '' || strlen($instruction) > 3800) {
+                if (!is_string($page) || !in_array($page, VinnexEditor::PAGES, true) || !is_string($instruction) || trim($instruction) === '') {
                     return $this->reply(['error' => 'Enter a valid instruction for an editable page.'], 422);
                 }
                 $schema = VinnexEditor::schema($page, $instruction);
@@ -152,10 +152,14 @@ final class VinnexEditorController extends Controller
         } catch (InvalidArgumentException $error) {
             return $this->reply(['error' => $error->getMessage().' No live change was made.'], 422);
         } catch (\Throwable $error) {
+            $status = $error instanceof \Illuminate\Http\Client\RequestException ? $error->response->status() : null;
             logger()->warning('Vinnex AI editor request failed.', [
                 'exception_type' => get_class($error),
-                'worker_status' => $error instanceof \Illuminate\Http\Client\RequestException ? $error->response->status() : null,
+                'worker_status' => $status,
             ]);
+            if (in_array($status, [429, 503, 504], true)) {
+                return $this->reply(['error' => 'The AI service is busy or unavailable. Your message is still here; try again shortly. No changes were published.'], 503);
+            }
             return $this->reply(['error' => 'The AI editor is temporarily unavailable.'], 502);
         }
     }

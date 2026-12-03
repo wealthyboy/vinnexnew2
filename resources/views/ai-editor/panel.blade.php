@@ -17,7 +17,7 @@
         <div id="vinnex-ai-dropzone" class="vinnex-ai-composer" aria-label="Message composer; drop files here to attach">
           <div id="vinnex-ai-attachments" class="vinnex-ai-attachments" aria-live="polite"></div>
           <label class="vinnex-ai-sr-only" for="vinnex-ai-message">Message</label>
-          <textarea id="vinnex-ai-message" maxlength="4000" rows="2" aria-describedby="vinnex-ai-note" placeholder="E.g. Change the homepage heading to Ship with confidence"></textarea>
+          <textarea id="vinnex-ai-message" rows="2" aria-describedby="vinnex-ai-note" placeholder="Describe what you want to change"></textarea>
           <div class="vinnex-ai-composer-actions">
             <label for="vinnex-ai-file" class="vinnex-ai-attach" title="Attach files" aria-label="Attach files" hidden>+
               <input id="vinnex-ai-file" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.docx,.txt">
@@ -37,4 +37,4 @@
       </div>
     </section>
 </div>
-<script src="/ai-editor/editor.js?v=3" defer></script>
+<script src="/ai-editor/editor.js?v=4" defer></script>

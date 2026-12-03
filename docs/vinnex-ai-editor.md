@@ -4,6 +4,11 @@ The editor is mounted on Home, About, Services, Board, and Contact. It publishes
 allowlisted copy and style settings and sections on each supported public page without writing
 PHP, JavaScript, SEO metadata, or source templates at runtime.
 
+The editor accepts plain-language prompts, including typos and multiline
+requests. The prompt is sent to the worker without spelling corrections so
+quoted replacement copy can be preserved. The worker has a 4,000-byte limit
+including routing guidance; oversized prompts are rejected without publishing.
+
 The signed-in panel opens after a successful login at `/website-editor/login`.
 The Bervas-style `/assets/ai-editor/login.php` URL also redirects there if the
 web server forwards that request to Laravel. Visitors see neither an editor

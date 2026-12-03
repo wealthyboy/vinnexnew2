@@ -118,6 +118,29 @@ class VinnexEditorTest extends TestCase
             ->assertJsonPath('message', 'No live change. No editable fields were changed.');
     }
 
+    public function test_free_form_prompts_reach_the_worker_and_empty_copy_does_not_break_follow_up_edits(): void
+    {
+        config(['vinnex_editor.enabled' => true, 'vinnex_editor.agent_token' => 'fixture-local-worker-token']);
+        $this->withSession([VinnexEditor::SESSION => 'editor']);
+        $instruction = "can u remvoe the Ship Bunkring Services label pls\nleave the paragraph tho";
+        Http::fake(['http://127.0.0.1:8787/*' => Http::sequence()
+            ->push(['summary' => 'Removed overview label.', 'settings' => ['home_overview_label' => '[[VINNEX_EMPTY_COPY]]']])
+            ->push(['summary' => 'Updated button color.', 'settings' => ['button_color' => '#004466']])]);
+        $first = $this->postJson('/website-editor/edit', [
+            'action' => 'apply', 'page' => 'home', 'instruction' => $instruction, 'version' => 'initial',
+        ])->assertOk()->assertJsonPath('copy.home_overview_label', '');
+        $this->postJson('/website-editor/edit', [
+            'action' => 'apply', 'page' => 'home', 'instruction' => 'make the buttons dark blue', 'version' => $first->json('version'),
+        ])->assertOk()->assertJsonPath('copy.home_overview_label', '');
+        Http::assertSent(fn ($request) => str_ends_with($request['instruction'], $instruction));
+        Http::assertSent(fn ($request) => ($request['settings']->home_overview_label ?? null) === '[[VINNEX_EMPTY_COPY]]');
+        $this->postJson('/website-editor/edit', [
+            'action' => 'apply', 'page' => 'home', 'instruction' => str_repeat('copy ', 1000),
+            'version' => VinnexEditor::state(true)['version'],
+        ])->assertUnprocessable()->assertJsonPath('error', 'This message is too long for the AI service. Split it into shorter messages. No live change was made.');
+        Http::assertSentCount(2);
+    }
+
     public function test_each_public_page_has_its_own_layout(): void
     {
         config(['vinnex_editor.enabled' => true, 'vinnex_editor.agent_token' => 'fixture-local-worker-token']);
