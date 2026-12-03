@@ -3,7 +3,7 @@
     <div class="navbar-translate d-flex justify-content-between w-100 fixed-top">
         <a href="/" class="navbar-brand">
             <div class="logo-small">
-                <img src="/images/logo/vinnexservices_logo-ship-bukering.png" alt="Vinnex Services Logo" srcset="">
+                <img src="/images/logo/vinnexservices_logo-ship-bukering.png?v=visl-oval" alt="Vinnex Services Logo" srcset="">
             </div>
         </a>
 
