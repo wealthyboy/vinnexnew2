@@ -152,7 +152,10 @@ final class VinnexEditorController extends Controller
         } catch (InvalidArgumentException $error) {
             return $this->reply(['error' => $error->getMessage().' No live change was made.'], 422);
         } catch (\Throwable $error) {
-            logger()->warning('Vinnex AI editor request failed.', ['exception_type' => get_class($error)]);
+            logger()->warning('Vinnex AI editor request failed.', [
+                'exception_type' => get_class($error),
+                'worker_status' => $error instanceof \Illuminate\Http\Client\RequestException ? $error->response->status() : null,
+            ]);
             return $this->reply(['error' => 'The AI editor is temporarily unavailable.'], 502);
         }
     }

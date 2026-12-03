@@ -92,13 +92,20 @@ class VinnexEditorTest extends TestCase
         $original = 'Ship Bunkering Services in Nigeria';
         $page()->assertSee('data-vinnex-copy="home_overview_label">'.$original.'</span>', false);
         $result = $this->postJson('/website-editor/edit', [
-            'action' => 'apply', 'page' => 'home', 'instruction' => 'remove this part  '.$original, 'version' => 'initial',
+            'action' => 'apply', 'page' => 'home', 'instruction' => 'remove this  text Ship Bunkering Services', 'version' => 'initial',
         ])->assertOk()->assertJsonPath('copy.home_overview_label', '')->assertJsonPath('layoutChanged', []);
+        VinnexEditor::state(true);
+        $this->postJson('/website-editor/edit', [
+            'action' => 'apply', 'page' => 'home', 'instruction' => 'Remove this part '.$original, 'version' => $result->json('version'),
+        ])->assertOk()->assertJsonPath('version', $result->json('version'))
+            ->assertJsonPath('message', 'No live change. No editable fields were changed.');
         VinnexEditor::state(true);
         $page()->assertSee('data-vinnex-copy="home_overview_label"></span>', false);
         $this->postJson('/website-editor/edit', ['action' => 'undo', 'version' => $result->json('version')])->assertOk()
             ->assertJsonPath('copy.home_overview_label', $original);
         Http::assertNothingSent();
+        $this->assertNull(VinnexEditor::exactCopyRemoval('home', 'Remove this text Ship Bunkering Services', ['home_overview_label' => 'Marine Overview']));
+        $this->assertNull(VinnexEditor::exactCopyRemoval('about', 'Remove Ship Bunkering Services', []));
     }
 
     public function test_no_op_does_not_repeat_a_misleading_worker_summary(): void

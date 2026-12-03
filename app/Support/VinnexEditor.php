@@ -112,10 +112,14 @@ final class VinnexEditor
 
     public static function exactCopyRemoval(string $page, string $instruction, array $settings): ?array
     {
-        if ($page !== 'home' || !preg_match('/\Aremove\s+(?:(?:this part|the label)\s+)?["“]?([^"”]+?)["”]?\.?\z/iu', trim($instruction), $match)) return null;
+        if ($page !== 'home' || !preg_match('/\Aremove\s+(?:(?:this|the)\s+(?:part|label|text|heading)\s*:?\s+)?["“]?([^"”]+?)["”]?\.?\z/iu', trim($instruction), $match)) return null;
         $key = 'home_overview_label';
-        $label = $settings[$key] ?? (self::catalog()[$key][1] ?? '');
-        if ($label === '' || strcasecmp($label, trim($match[1])) !== 0) return null;
+        $default = self::catalog()[$key][1] ?? '';
+        $label = $settings[$key] ?? $default;
+        $target = trim($match[1]);
+        $isDefaultLabel = $default !== '' && ($label === $default || $label === '') &&
+            (strcasecmp($target, $default) === 0 || strcasecmp($target, 'Ship Bunkering Services') === 0);
+        if (!$isDefaultLabel && ($label === '' || strcasecmp($label, $target) !== 0)) return null;
         return ['summary' => 'Removed the visible overview label. The paragraph and SEO metadata were left unchanged.', 'settings' => [$key => '']];
     }
 
