@@ -7,6 +7,7 @@
 
 
 @include('_partials.header_styles')
+@include('ai-editor.style')
 
 
 <script type="application/ld+json" class="yoast-schema-graph">
@@ -117,6 +118,9 @@
       });
    </script>
 
+@if(config('vinnex_editor.enabled') && session()->has('vinnex_editor_user') && \App\Support\VinnexEditor::page(request()->path()))
+   @include('ai-editor.panel')
+@endif
 </body>
 
 </html>

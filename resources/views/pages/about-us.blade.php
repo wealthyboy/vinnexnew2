@@ -7,7 +7,7 @@
         <div class="container">
             <div class="row">
                 <div class="col-lg-8 mx-auto text-white text-center">
-                    <h1 class="title text-white">About Us</h1>
+                    <h1 class="title text-white" data-vinnex-copy="about_h1_1">{{ \App\Support\VinnexEditor::text('about_h1_1') }}</h1>
                 </div>
             </div>
         </div>
@@ -16,8 +16,8 @@
 
 <nav class="breadcrumbs" aria-label="breadcrumb">
     <ol class="breadcrumb mb-0">
-        <li class="breadcrumb-item"><a href="/">Home</a></li>
-        <li class="breadcrumb-item">About Us</li>
+        <li class="breadcrumb-item"><a href="/" data-vinnex-copy="about_a_2">{{ \App\Support\VinnexEditor::text('about_a_2') }}</a></li>
+        <li class="breadcrumb-item" data-vinnex-copy="about_li_3">{{ \App\Support\VinnexEditor::text('about_li_3') }}</li>
     </ol>
 </nav>
 
@@ -30,27 +30,27 @@
             <!--Column-->
             <div class="col-md-8 col-sm-12 col-xs-12 content-column">
                 <article class="inner-box">
-                    <h2>About Vinnex</h2>
+                    <h2 data-vinnex-copy="about_h2_4">{{ \App\Support\VinnexEditor::text('about_h2_4') }}</h2>
                     <div class="text">
-                        <p>Vinnex Investment Services Limited (VISL) is an indigenous marine, energy &amp; petroleum (E&amp;P) services company incorporated and registered in June 2007 to carry out such businesses but not limited to the under listed. VISL is focused on products and services that have been structured to meet every one of your company’s/shipping needs such as the following:</p>
+                        <p data-vinnex-copy="about_p_5">{{ \App\Support\VinnexEditor::text('about_p_5') }}</p>
                         <div class="row clearfix">
                             <!--Column-->
                             <div class="col-lg-6 col-md-6 col-xs-12 column">
                                 <ul class="styled-list-one">
-                                    <li>Diesel Bunker Supply</li>
-                                    <li>Fresh Water Supply</li>
+                                    <li data-vinnex-copy="about_li_6">{{ \App\Support\VinnexEditor::text('about_li_6') }}</li>
+                                    <li data-vinnex-copy="about_li_7">{{ \App\Support\VinnexEditor::text('about_li_7') }}</li>
                                 </ul>
                             </div>
 
                             <!--Column-->
                             <div class="col-lg-6 col-md-6 col-xs-12 column">
                                 <ul class="styled-list-one">
-                                    <li>Ship-to-Ship Operations</li>
-                                    <li>Marine Security Services</li>
+                                    <li data-vinnex-copy="about_li_8">{{ \App\Support\VinnexEditor::text('about_li_8') }}</li>
+                                    <li data-vinnex-copy="about_li_9">{{ \App\Support\VinnexEditor::text('about_li_9') }}</li>
                                 </ul>
                             </div>
                         </div>
-                        <p>At Vinnex Investment, we believe in challenges and successful transactions as we deliver prompt and effective commercial services.</p>
+                        <p data-vinnex-copy="about_p_10">{{ \App\Support\VinnexEditor::text('about_p_10') }}</p>
                     </div>
                 </article>
             </div>
@@ -58,9 +58,9 @@
             <!--Column-->
             <div class="col-md-4 col-sm-12 col-xs-12 content-column">
                 <article class="inner-box">
-                    <h2>OBJECTIVE</h2>
+                    <h2 data-vinnex-copy="about_h2_11">{{ \App\Support\VinnexEditor::text('about_h2_11') }}</h2>
                     <div class="text">
-                        <p>Our objective at the Maritime Security Services is to provide additional security for vessels’ safety and make waterways free, secured from pirate and criminal attack on ship operations. Moreover, since security is not 100% guaranteed, the need for private security arises to give us additional enforcement on board.</p>
+                        <p data-vinnex-copy="about_p_12">{{ \App\Support\VinnexEditor::text('about_p_12') }}</p>
                     </div>
                 </article>
             </div>
@@ -71,9 +71,9 @@
             <!--Column-->
             <div class="col-md-6 col-sm-12 col-xs-12 content-column">
                 <article class="inner-box">
-                    <h2>Our Goal</h2>
+                    <h2 data-vinnex-copy="about_h2_13">{{ \App\Support\VinnexEditor::text('about_h2_13') }}</h2>
                     <div class="text">
-                        <p>Our goal is to become the leading company in the marine/E&P services industry.</p>
+                        <p data-vinnex-copy="about_p_14">{{ \App\Support\VinnexEditor::text('about_p_14') }}</p>
                     </div>
                 </article>
             </div>
@@ -81,17 +81,17 @@
             <!--Column-->
             <div class="col-md-6 col-sm-12 col-xs-12 content-column">
                 <article class="inner-box">
-                    <h2>Mission</h2>
+                    <h2 data-vinnex-copy="about_h2_15">{{ \App\Support\VinnexEditor::text('about_h2_15') }}</h2>
                     <div class="text">
-                        <p>VISL is in business to provide bunkers and other marine-related services to all types of ships, including dry/wet cargo import and export ships, as well as any other seafaring vessel, in a safe, efficient, and responsible manner in line with the regulations promoting sustainable development in the industry.</p>
-                        <p>To do this, emphasis is laid on:</p>
+                        <p data-vinnex-copy="about_p_16">{{ \App\Support\VinnexEditor::text('about_p_16') }}</p>
+                        <p data-vinnex-copy="about_p_17">{{ \App\Support\VinnexEditor::text('about_p_17') }}</p>
                         <div class="row clearfix">
                             <!--Column-->
                             <div class="col-lg-12 col-md-12 col-xs-12 column">
                                 <ul class="styled-list-one">
-                                    <li>The protection of its human resources</li>
-                                    <li>Other persons that may be impacted by its operations</li>
-                                    <li>The environment within which it operates.</li>
+                                    <li data-vinnex-copy="about_li_18">{{ \App\Support\VinnexEditor::text('about_li_18') }}</li>
+                                    <li data-vinnex-copy="about_li_19">{{ \App\Support\VinnexEditor::text('about_li_19') }}</li>
+                                    <li data-vinnex-copy="about_li_20">{{ \App\Support\VinnexEditor::text('about_li_20') }}</li>
                                 </ul>
                             </div>
                         </div>
@@ -109,21 +109,19 @@
             <div class="col-md-6 col-sm-12 col-xs-12 content-column">
                 <!--Why Us-->
                 <article class="why-us-column style-two">
-                    <h2 class="styled-title">Vision</h2>
+                    <h2 class="styled-title" data-vinnex-copy="about_h2_21">{{ \App\Support\VinnexEditor::text('about_h2_21') }}</h2>
                     <div class="desc-text">
-                        <p>To maintain high safety, enhance teamwork and professionalism
-                            Specialize in the selection and assessment of seafarers with the ultimate end of reducing human factors
-                            .</p>
+                        <p data-vinnex-copy="about_p_22">{{ \App\Support\VinnexEditor::text('about_p_22') }}</p>
                     </div>
 
                     <div class="row clearfix">
                         <!--Column-->
                         <div class="col-lg-8 col-md-12 col-xs-12 column">
                             <ul class="styled-list-one">
-                                <li>To undertake responsibility for developing, conducting, monitoring and promoting new relationships while maintaining the existing ones of genuine importance</li>
-                                <li>To prove to the world that there is a young, vast, reliable, positive and dynamic, hardworking and sincere indigenous growing company like Vinnex Investment Services in Nigeria.</li>
-                                <li>To deliver prompt and qualitative services to her clients with a capacity for authenticity and dedication</li>
-                                <li>To ensure that our clients are treated with Value Added Services (VAS) delivery that is nonpareil.</li>
+                                <li data-vinnex-copy="about_li_23">{{ \App\Support\VinnexEditor::text('about_li_23') }}</li>
+                                <li data-vinnex-copy="about_li_24">{{ \App\Support\VinnexEditor::text('about_li_24') }}</li>
+                                <li data-vinnex-copy="about_li_25">{{ \App\Support\VinnexEditor::text('about_li_25') }}</li>
+                                <li data-vinnex-copy="about_li_26">{{ \App\Support\VinnexEditor::text('about_li_26') }}</li>
                             </ul>
                         </div>
 
@@ -139,9 +137,9 @@
             <div class="col-md-6 col-sm-12 col-xs-12 content-column">
                 <!--Why Us-->
                 <article class="why-us-column style-two">
-                    <h2 class="styled-title">VISL Safety Policy</h2>
+                    <h2 class="styled-title" data-vinnex-copy="about_h2_27">{{ \App\Support\VinnexEditor::text('about_h2_27') }}</h2>
                     <div class="desc-text">
-                        <p>In pursuant of the DPR Health, Safety and Environment (HSE) policy, all our operations/services are guided by our highly viable safety policies by employing protective equipment/device in accordance with the specific work performance thereby ensuring safe work conditions, prompt and safe delivery of clients’ goods at all times at the various destinations</p>
+                        <p data-vinnex-copy="about_p_28">{{ \App\Support\VinnexEditor::text('about_p_28') }}</p>
                         <br>
                         Specifically our Policy objective is to:
                     </div>
@@ -150,11 +148,11 @@
                         <!--Column-->
                         <div class="col-lg-8 col-md-12 col-xs-12 column">
                             <ul class="styled-list-one">
-                                <li>Eliminate hazards of all forms and shades to the barest minimum.</li>
-                                <li>Properly maintain our fleets, plants, equipment, personnel, etc.</li>
-                                <li>Investigate any accident to reveal all elements responsible in order to eliminate them and prevent their reoccurrence</li>
-                                <li>Recognize excellence in safety and caution all attitudes capable of jeopardizing the safety efforts of the organization</li>
-                                <li>Train and re-train workers to imbibe safety consciousness and subsequently maintain their personal safety equipment.</li>
+                                <li data-vinnex-copy="about_li_29">{{ \App\Support\VinnexEditor::text('about_li_29') }}</li>
+                                <li data-vinnex-copy="about_li_30">{{ \App\Support\VinnexEditor::text('about_li_30') }}</li>
+                                <li data-vinnex-copy="about_li_31">{{ \App\Support\VinnexEditor::text('about_li_31') }}</li>
+                                <li data-vinnex-copy="about_li_32">{{ \App\Support\VinnexEditor::text('about_li_32') }}</li>
+                                <li data-vinnex-copy="about_li_33">{{ \App\Support\VinnexEditor::text('about_li_33') }}</li>
 
                             </ul>
                         </div>

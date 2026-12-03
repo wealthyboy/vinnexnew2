@@ -18,6 +18,10 @@
 </script>
 
 
+@foreach(\App\Support\VinnexEditor::blocks() as $section)
+@if($section['kind'] === 'builtin')
+@switch($section['id'])
+@case('hero')
 <div class="video-background">
   <!-- Video Background -->
   <video autoplay muted loop>
@@ -30,14 +34,16 @@
 
   <!-- Centered Text Content -->
   <div title="Bunkering Services is a system used to supply fuel to ships, which can even be carried out on the open sea. Although, until now, most ships around the world operate with diesel engines and, therefore, with diesel fuel, the use of liquefied natural gas or LNG is now being encouraged." class="container text-center text-container d-flex flex-column justify-content-center align-items-center h-100">
-    <h1 class="fw-bold text-white bold-4" title="Introduction to Vinnex Services">Vinnex Investment Services</h1>
-    <h1 class="fw-bold text-white bold-4" title="Vinnex Services: Your Trusted Partner">Your Partner in Every Port</h1>
-    <p class="fw-bold text-white display-4 d-none d-md-block">
-      At Vinnex Investment Services, we excel in trading and supplying marine fuels, leveraging our extensive network of personal relationships across the oil and shipping industries. With us, you gain a reliable partner committed to meeting your needs at every port.
+    <h1 class="fw-bold text-white bold-4" title="Introduction to Vinnex Services" data-vinnex-copy="home_h1_1">{{ \App\Support\VinnexEditor::text('home_h1_1') }}</h1>
+    <h1 class="fw-bold text-white bold-4" title="Vinnex Services: Your Trusted Partner" data-vinnex-copy="home_h1_2">{{ \App\Support\VinnexEditor::text('home_h1_2') }}</h1>
+    <p class="fw-bold text-white display-4 d-none d-md-block" data-vinnex-copy="home_p_3">
+      {{ \App\Support\VinnexEditor::text('home_p_3') }}
     </p>
   </div>
 </div>
 
+@break
+@case('seo')
 <div class="container bg-grey rounded">
    <div class="row">
       <div class="col-md-12 p-5">
@@ -60,6 +66,8 @@ In Nigeria, ship bunkering services encompass a range of components. These servi
 </div> -->
 
 
+@break
+@case('intro')
 <div class="container-fluid mb-2 bg-grey">
    <div class="row">
       <div id="tree" class="opacity-0 back-1">
@@ -69,14 +77,14 @@ In Nigeria, ship bunkering services encompass a range of components. These servi
                   <div class="col-lg-7 col-md-12 rounded card-background-image"></div>
                   <div class="col-lg-5 col-md-12 welcome text-center d-flex justify-content-center align-items-center">
                      <div class="about-panel bg-right-panel bg-panel-white bg-panel p-sm-3 p-md-5">
-                        <div class="primary-color">Committed to delivering exceptional maritime solutions</div>
-                        <h2 class="bold-2" title="About Vinnex Services">About Us</h2>
-                        <p class="mt-4 text-left text-black light-bold">
-                           Vinnex Investment Services Limited (VISL) is an indigenous marine, energy & petroleum (E&P) services company incorporated and registered in June 2007 to carry out such businesses but not limited to the under listed. VISL is focused on products and services that have been structured to meet every of your company’s/shipping needs such as the...
+                        <div class="primary-color" data-vinnex-copy="home_div_4">{{ \App\Support\VinnexEditor::text('home_div_4') }}</div>
+                        <h2 class="bold-2" title="About Vinnex Services" data-vinnex-copy="home_h2_5">{{ \App\Support\VinnexEditor::text('home_h2_5') }}</h2>
+                        <p class="mt-4 text-left text-black light-bold" data-vinnex-copy="home_p_6">
+                           {{ \App\Support\VinnexEditor::text('home_p_6') }}
                         </p>
                         <div class="buttons">
-                           <a href="/about-us" class="btn btn-primary rounded bold-2">
-                              Read More
+                           <a href="/about-us" class="btn btn-primary rounded bold-2" data-vinnex-copy="home_a_7">
+                              {{ \App\Support\VinnexEditor::text('home_a_7') }}
                            </a>
                         </div>
                      </div>
@@ -89,6 +97,8 @@ In Nigeria, ship bunkering services encompass a range of components. These servi
 </div>
 
 
+@break
+@case('services')
 <div class="container-fluid mb-2">
    <div class="row">
       <div id="tree" title="Vinnex provides diesel bunker supply, fresh water supply, ship-to-ship operations and marine security services for vessels and operators.
@@ -98,14 +108,14 @@ In Nigeria, ship bunkering services encompass a range of components. These servi
                <div class="row position-relative">
                   <div class="col-lg-5 col-md-12 welcome text-center d-flex justify-content-center align-items-center">
                      <div class="about-panel bg-right-panel bg-panel-white bg-panel p-sm-3 p-md-5 ml-4">
-                        <div class="primary-color">Discover Seamless Maritime Excellence with</div>
-                        <h2 class="bold-2" title="Vinnex Services: Our Services">Our Services</h2>
-                        <p class="mt-4 text-left text-black light-bold">
-                           Vinnex provides diesel bunker supply, fresh water supply, ship-to-ship operations and marine security services for vessels and operators.
+                        <div class="primary-color" data-vinnex-copy="home_div_8">{{ \App\Support\VinnexEditor::text('home_div_8') }}</div>
+                        <h2 class="bold-2" title="Vinnex Services: Our Services" data-vinnex-copy="home_h2_9">{{ \App\Support\VinnexEditor::text('home_h2_9') }}</h2>
+                        <p class="mt-4 text-left text-black light-bold" data-vinnex-copy="home_p_10">
+                           {{ \App\Support\VinnexEditor::text('home_p_10') }}
                         </p>
                         <div class="buttons">
-                           <a href="/our-services" class="btn btn-primary rounded bold-2">
-                              Read More
+                           <a href="/our-services" class="btn btn-primary rounded bold-2" data-vinnex-copy="home_a_11">
+                              {{ \App\Support\VinnexEditor::text('home_a_11') }}
                            </a>
                         </div>
                      </div>
@@ -118,10 +128,12 @@ In Nigeria, ship bunkering services encompass a range of components. These servi
    </div>
 </div>
 
+@break
+@case('clients')
 <div class="container mt-5 mb-5">
    <div class="text-center mb-4">
-      <h1>Clients</h1>
-      <p class="lead">We are proud to work with these great brands</p>
+      <h1 data-vinnex-copy="home_h1_12">{{ \App\Support\VinnexEditor::text('home_h1_12') }}</h1>
+      <p class="lead" data-vinnex-copy="home_p_13">{{ \App\Support\VinnexEditor::text('home_p_13') }}</p>
    </div>
 
    @php
@@ -160,6 +172,8 @@ In Nigeria, ship bunkering services encompass a range of components. These servi
 
 
 </div>
+@break
+@case('contact')
 <div class="container-fluid mb-2">
    <div class="row">
       <div id="box3" class="opacity-0 back-3">
@@ -169,14 +183,14 @@ In Nigeria, ship bunkering services encompass a range of components. These servi
                   <div title="contact us vinnex services " class="col-lg-7 col-md-12 rounded card-background-image"></div>
                   <div class="col-lg-5 col-md-12 welcome text-center d-flex justify-content-center align-items-center">
                      <div class="about-panel bg-right-panel bg-panel-white bg-panel p-sm-3 p-md-5">
-                        <div class="primary-color">Know us</div>
-                        <h2 class="bold-2" title="Contact Vinnex Services">Contact Us</h2>
-                        <p class="mt-4 text-left text-black light-bold">
-                           We'd love to hear from you! Whether you have questions about our services, need assistance with your maritime operations, or want to discuss a custom solution, our team is here to help.
+                        <div class="primary-color" data-vinnex-copy="home_div_14">{{ \App\Support\VinnexEditor::text('home_div_14') }}</div>
+                        <h2 class="bold-2" title="Contact Vinnex Services" data-vinnex-copy="home_h2_15">{{ \App\Support\VinnexEditor::text('home_h2_15') }}</h2>
+                        <p class="mt-4 text-left text-black light-bold" data-vinnex-copy="home_p_16">
+                           {{ \App\Support\VinnexEditor::text('home_p_16') }}
                         </p>
                         <div class="buttons">
-                           <a href="/contact-us" class="btn btn-primary rounded bold-2">
-                              Contact Us
+                           <a href="/contact-us" class="btn btn-primary rounded bold-2" data-vinnex-copy="home_a_17">
+                              {{ \App\Support\VinnexEditor::text('home_a_17') }}
                            </a>
                         </div>
                      </div>
@@ -188,6 +202,8 @@ In Nigeria, ship bunkering services encompass a range of components. These servi
    </div>
 </div>
 
+@break
+@case('brochure')
 <!-- Brochure Download Section -->
 <header>
    <div class="page-header min-vh-75 half-hv position-relative" style="background-color: #89CFF0 !important " loading="lazy">
@@ -195,17 +211,17 @@ In Nigeria, ship bunkering services encompass a range of components. These servi
       <div class="container">
          <div class="row">
             <div class="col-lg-8 mx-auto text-white text-center">
-               <h1 class="text-white bold-1" title="Download Vinnex Services Brochure">DOWNLOAD OUR BROCHURE</h1>
+               <h1 class="text-white bold-1" title="Download Vinnex Services Brochure" data-vinnex-copy="home_h1_18">{{ \App\Support\VinnexEditor::text('home_h1_18') }}</h1>
                <!-- Teaser Text -->
                <div class="mb-3">
-                  <p class="text-white lead">
-                     Discover more about our services and offerings. Download our comprehensive brochure to get all the details you need.
+                  <p class="text-white lead" data-vinnex-copy="home_p_19">
+                     {{ \App\Support\VinnexEditor::text('home_p_19') }}
                   </p>
                </div>
                <!-- Brochure Download Button -->
                <div class="mb-3">
-                  <a href="/download-pdf" class="btn btn-primary btn-lg">
-                     Download Our Brochure
+                  <a href="/download-pdf" class="btn btn-primary btn-lg" data-vinnex-copy="home_a_20">
+                     {{ \App\Support\VinnexEditor::text('home_a_20') }}
                   </a>
                </div>
             </div>
@@ -214,6 +230,15 @@ In Nigeria, ship bunkering services encompass a range of components. These servi
    </div>
 </header>
 
+@break
+@endswitch
+@else
+<section class="container py-5">
+   <h2>{{ $section['title'] }}</h2>
+   <p>{{ $section['body'] }}</p>
+</section>
+@endif
+@endforeach
 @endsection
 
 @section('inline-scripts')

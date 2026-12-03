@@ -3,6 +3,7 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 @include('_partials.header_styles')
+@include('ai-editor.style')
 
 
 <body>
@@ -37,6 +38,9 @@
       });
    </script>
 
+@if(config('vinnex_editor.enabled') && session()->has('vinnex_editor_user') && \App\Support\VinnexEditor::page(request()->path()))
+   @include('ai-editor.panel')
+@endif
 </body>
 
 </html>

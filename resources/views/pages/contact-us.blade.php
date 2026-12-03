@@ -8,7 +8,7 @@
         <div class="container">
             <div class="row">
                 <div class="col-lg-8 mx-auto text-white text-center">
-                    <h1 class="title text-white">Contact Us</h1>
+                    <h1 class="title text-white" data-vinnex-copy="contact_h1_1">{{ \App\Support\VinnexEditor::text('contact_h1_1') }}</h1>
                 </div>
             </div>
         </div>
@@ -17,8 +17,8 @@
 <div class="">
     <nav class="breadcrumbs" aria-label="breadcrumb">
         <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="/">Home</a></li>
-            <li class="breadcrumb-item">Contact us</li>
+            <li class="breadcrumb-item"><a href="/" data-vinnex-copy="contact_a_2">{{ \App\Support\VinnexEditor::text('contact_a_2') }}</a></li>
+            <li class="breadcrumb-item" data-vinnex-copy="contact_li_3">{{ \App\Support\VinnexEditor::text('contact_li_3') }}</li>
         </ol>
     </nav>
 </div>
@@ -29,12 +29,12 @@
             <div class="col-md-8 mb-5">
                 <div class="widget contact-info">
                     <div class="sidebar-title">
-                        <h3>Contact information</h3>
+                        <h3 data-vinnex-copy="contact_h3_4">{{ \App\Support\VinnexEditor::text('contact_h3_4') }}</h3>
                     </div>
                     <ul class="info">
-                        <li><strong>Address</strong> 34 Payne Crescent, Apapa, Lagos, Nigeria</li>
-                        <li><strong>Email</strong> <a href="#">info@vinnexservices.com / bunkers@vinnexservices.com</a></li>
-                        <li><strong>Phone</strong> +234 8178765125,+234 906 892 5416</li>
+                        <li><strong>Address</strong> <span data-vinnex-copy="contact_address">{{ \App\Support\VinnexEditor::text('contact_address') }}</span></li>
+                        <li><strong>Email</strong> <a href="#" data-vinnex-copy="contact_email">{{ \App\Support\VinnexEditor::text('contact_email') }}</a></li>
+                        <li><strong>Phone</strong> <span data-vinnex-copy="contact_phone">{{ \App\Support\VinnexEditor::text('contact_phone') }}</span></li>
 
                     </ul>
                 </div>

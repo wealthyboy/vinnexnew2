@@ -8,6 +8,15 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 use App\Http\Controllers\UserController;
 
+Route::prefix('website-editor')->group(function () {
+    Route::get('login', 'VinnexEditorController@login')->name('vinnex-editor.login');
+    Route::post('login', 'VinnexEditorController@authenticate');
+    Route::post('logout', 'VinnexEditorController@logout')->name('vinnex-editor.logout');
+    Route::match(['get', 'post'], 'notes', 'VinnexEditorController@notes')->middleware('throttle:20,1')->name('vinnex-editor.notes');
+    Route::match(['get', 'post'], 'edit', 'VinnexEditorController@edit')->middleware('throttle:12,1')->name('vinnex-editor.edit');
+});
+Route::redirect('assets/ai-editor/login.php', '/website-editor/login');
+
 
 Route::group(['middleware' => 'admin', 'prefix' => 'admin'], function () {
     Route::get('/', 'Admin\HomeCtrl@index')->name('admin_home');

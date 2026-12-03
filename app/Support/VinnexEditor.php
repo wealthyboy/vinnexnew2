@@ -1,0 +1,210 @@
+<?php
+
+namespace App\Support;
+
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
+use InvalidArgumentException;
+use RuntimeException;
+
+final class VinnexEditor
+{
+    public const SESSION = 'vinnex_editor_user';
+    public const PAGES = ['/' => 'home', 'home' => 'home', 'ship-bunker-services-in-nigeria' => 'home', 'about-us' => 'about', 'our-services' => 'services', 'board-of-directors' => 'board', 'contact-us' => 'contact'];
+    public const SECTIONS = ['hero' => 'Hero banner', 'seo' => 'Ship bunkering overview (required)', 'intro' => 'About Vinnex', 'services' => 'Our services', 'clients' => 'Clients', 'contact' => 'Contact', 'brochure' => 'Brochure'];
+
+    public static function page(string $path): ?string
+    {
+        return self::PAGES[$path] ?? null;
+    }
+
+    public static function directory(): string
+    {
+        return config('vinnex_editor.storage');
+    }
+
+    public static function defaults(): array
+    {
+        return array_map(static fn ($id) => ['kind' => 'builtin', 'id' => $id, 'title' => null, 'body' => null], array_keys(self::SECTIONS));
+    }
+
+    public static function schema(?string $page = null, string $instruction = ''): array
+    {
+        $fields = [
+            'button_color' => ['label' => 'Site-wide primary button background', 'type' => 'color'],
+            'link_color' => ['label' => 'Site-wide link color', 'type' => 'color'],
+            'heading_color' => ['label' => 'Site-wide heading color', 'type' => 'color'],
+            'body_color' => ['label' => 'Site-wide paragraph text color', 'type' => 'color'],
+            'heading_weight' => ['label' => 'Site-wide heading font weight', 'type' => 'pixels', 'min' => 100, 'max' => 900],
+            'body_weight' => ['label' => 'Site-wide paragraph font weight', 'type' => 'pixels', 'min' => 100, 'max' => 900],
+            'button_radius' => ['label' => 'Site-wide button corner radius', 'type' => 'pixels', 'min' => 0, 'max' => 32],
+        ];
+        $weights = [];
+        foreach (config('vinnex_editor_copy', []) as $key => [$scope, $text]) {
+            if ($page !== null && $page !== $scope) continue;
+            $fields[$key] = ['label' => 'Vinnex '.$scope.' visible text', 'type' => 'copy', 'maxLength' => 480, 'default' => $text];
+            $weights[$key.'_weight'] = ['label' => 'Font weight of: '.Str::limit($text, 95), 'type' => 'pixels', 'min' => 100, 'max' => 900];
+        }
+        if ($page === null || $page === 'home') {
+            $fields['home_sections'] = ['label' => 'Homepage section layout', 'type' => 'blocks', 'builtins' => self::SECTIONS, 'default' => self::defaults()];
+        }
+        if ($page === null) return $fields + $weights;
+        // The existing worker accepts at most 64 fields. Keep all copy fields
+        // and prefer weights for text explicitly mentioned in the instruction.
+        uksort($weights, static function ($first, $second) use ($instruction) {
+            $score = static function ($key) use ($instruction) {
+                $copy = config('vinnex_editor_copy.'.substr($key, 0, -7).'.1', '');
+                return ($copy !== '' && stripos($instruction, $copy) !== false ? 2 : 0) + (preg_match('/_h[1-6]_/', $key) ? 1 : 0);
+            };
+            return $score($second) <=> $score($first);
+        });
+        return $fields + array_slice($weights, 0, max(0, 64 - count($fields)), true);
+    }
+
+    public static function state(bool $reload = false): array
+    {
+        $request = request();
+        $key = 'vinnex-editor-state';
+        if (!$reload && $request->attributes->has($key)) return $request->attributes->get($key);
+        $file = self::directory().'/state.json';
+        $data = is_file($file) ? json_decode((string) file_get_contents($file), true, 32, JSON_THROW_ON_ERROR) : [
+            'version' => 'initial', 'settings' => [], 'history' => [],
+        ];
+        if (!is_array($data) || !is_string($data['version'] ?? null) || !is_array($data['settings'] ?? null) || !is_array($data['history'] ?? null)) {
+            throw new RuntimeException('Invalid saved editor state.');
+        }
+        $request->attributes->set($key, $data);
+        return $data;
+    }
+
+    private static function publicSettings(): array
+    {
+        try {
+            return self::state()['settings'];
+        } catch (\Throwable $error) {
+            return [];
+        }
+    }
+
+    public static function text(string $key): string
+    {
+        return self::publicSettings()[$key] ?? config('vinnex_editor_copy.'.$key.'.1', '');
+    }
+
+    public static function blocks(): array
+    {
+        return self::publicSettings()['home_sections'] ?? self::defaults();
+    }
+
+    public static function publicCss(): string
+    {
+        return self::css(self::publicSettings());
+    }
+
+    public static function css(array $settings): string
+    {
+        $rules = [
+            'button_color' => ['#app .btn-primary', 'background-color'],
+            'link_color' => ['#app a:not(.btn)', 'color'],
+            'heading_color' => ['#app :is(h1,h2,h3,h4,h5,h6)', 'color'],
+            'body_color' => ['#app p', 'color'],
+            'heading_weight' => ['#app :is(h1,h2,h3,h4,h5,h6)', 'font-weight'],
+            'body_weight' => ['#app p', 'font-weight'],
+            'button_radius' => ['#app .btn', 'border-radius'],
+        ];
+        foreach (config('vinnex_editor_copy', []) as $key => $copy) {
+            $rules[$key.'_weight'] = ['#app [data-vinnex-copy="'.$key.'"]', 'font-weight'];
+        }
+        $schema = self::schema();
+        $css = '';
+        foreach ($rules as $key => [$selector, $property]) {
+            if (!isset($settings[$key])) continue;
+            try {
+                $value = self::value($settings[$key], $schema[$key]);
+            } catch (InvalidArgumentException $error) {
+                continue;
+            }
+            if ($key === 'button_radius') $value .= 'px';
+            $css .= $selector.'{'.$property.':'.$value.'!important}'."\n";
+        }
+        return $css;
+    }
+
+    public static function value($value, array $field)
+    {
+        if ($field['type'] === 'color' && is_string($value) && preg_match('/\A#[a-fA-F0-9]{6}\z/', $value)) return $value;
+        if ($field['type'] === 'pixels' && is_int($value) && $value >= $field['min'] && $value <= $field['max']) return $value;
+        if ($field['type'] === 'copy' && is_string($value) && strlen($value) <= $field['maxLength'] && preg_match('/\A[^<>\p{C}]*\z/u', $value)) return trim($value);
+        if ($field['type'] === 'blocks' && is_array($value) && $value === array_values($value) && count($value) <= 20) {
+            $out = [];
+            $seen = [];
+            foreach ($value as $block) {
+                $id = is_array($block) ? ($block['id'] ?? null) : null;
+                if (!is_string($id) || !preg_match('/\A[a-z][a-z0-9-]{0,39}\z/', $id) || isset($seen[$id])) throw new InvalidArgumentException('Invalid section.');
+                $seen[$id] = true;
+                $kind = $block['kind'] ?? null;
+                if ($kind === 'builtin' && isset(self::SECTIONS[$id])) {
+                    $out[] = ['kind' => 'builtin', 'id' => $id, 'title' => null, 'body' => null];
+                } elseif (in_array($kind, ['text', 'callout'], true) && !isset(self::SECTIONS[$id])) {
+                    $title = self::value($block['title'] ?? null, ['type' => 'copy', 'maxLength' => 90]);
+                    $body = self::value($block['body'] ?? null, ['type' => 'copy', 'maxLength' => 480]);
+                    if ($title === '' || $body === '') throw new InvalidArgumentException('New sections need a title and body.');
+                    $out[] = compact('kind', 'id', 'title', 'body');
+                } else {
+                    throw new InvalidArgumentException('Unsupported section.');
+                }
+            }
+            if (!isset($seen['seo'])) throw new InvalidArgumentException('The ship bunkering overview must stay on the homepage.');
+            return $out;
+        }
+        throw new InvalidArgumentException('Invalid or unsupported editor value.');
+    }
+
+    public function propose(string $instruction, array $settings, array $schema): array
+    {
+        $token = config('vinnex_editor.agent_token');
+        if (!$token) {
+            $path = config('vinnex_editor.agent_env');
+            $raw = is_string($path) && is_readable($path) ? file_get_contents($path, false, null, 0, 65536) : '';
+            if (preg_match('/^\h*AGENT_API_TOKEN\h*=\h*(.+)$/m', (string) $raw, $match)) $token = trim(trim($match[1]), "\"'");
+        }
+        $port = filter_var(config('vinnex_editor.agent_port'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1024, 'max_range' => 65535]]);
+        if (!$port || !is_string($token) || !preg_match('/\A[!-~]{16,256}\z/', $token)) throw new RuntimeException('AI worker is not configured.');
+        $response = Http::withToken($token)->timeout(55)->withOptions(['connect_timeout' => 3, 'allow_redirects' => false, 'proxy' => ''])
+            ->post('http://127.0.0.1:'.$port.'/v1/bervas-theme', [
+                'instruction' => 'Act only on the supplied Vinnex Services website fields and preserve the Vinnex identity. '.$instruction,
+                'settings' => (object) array_intersect_key($settings, $schema),
+                'schema' => (object) $schema,
+            ])->throw();
+        $proposal = $response->json();
+        if (!is_array($proposal) || !is_string($proposal['summary'] ?? null) || !is_array($proposal['settings'] ?? null)) throw new RuntimeException('Invalid worker response.');
+        return $proposal;
+    }
+
+    public static function update(string $version, \Closure $update): ?array
+    {
+        $directory = self::directory();
+        if (!is_dir($directory) && !mkdir($directory, 0700, true) && !is_dir($directory)) throw new RuntimeException('Editor storage unavailable.');
+        $lock = fopen($directory.'/state.lock', 'c');
+        if (!$lock) throw new RuntimeException('Editor lock unavailable.');
+        $temporary = null;
+        try {
+            if (!flock($lock, LOCK_EX)) throw new RuntimeException('Could not lock editor.');
+            $previous = self::state(true);
+            if (!hash_equals($previous['version'], $version)) return null;
+            $next = $update($previous);
+            if ($next === $previous) return $previous;
+            $next['version'] = (string) Str::uuid();
+            $encoded = json_encode($next, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+            $temporary = tempnam($directory, 'publish-');
+            if (!$temporary || file_put_contents($temporary, $encoded) !== strlen($encoded) || !rename($temporary, $directory.'/state.json')) {
+                throw new RuntimeException('Could not publish editor state.');
+            }
+            $temporary = null;
+            return $next;
+        } finally {
+            if ($temporary && is_file($temporary)) unlink($temporary);
+            fclose($lock);
+        }
+    }
+}
