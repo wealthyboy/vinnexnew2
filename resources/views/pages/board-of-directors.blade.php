@@ -54,6 +54,34 @@
 @include('ai-editor.content-section')
 @endif
 @endforeach
+
+@php
+    $managementTeam = [
+        ['SRHC Iyadua V. Igietemho', 'Chairman & Chief Executive Officer', 'Leads Vinnex’s maritime business with a focus on managing transaction risk and improving operations. He holds degrees in Business Administration and Diplomacy and Strategic Studies.'],
+        ['Mrs Blessing O. Igietemho', 'Human Resource Manager', 'Oversees human resources and brings experience in office management and administration. She holds a degree in Sociology.'],
+        ['Mr Omoughie John', 'Operations Manager', 'An experienced operations professional who has worked with large teams. He holds a degree in Sociology and Anthropology from the University of Benin.'],
+        ['Olabanji Ayodele', 'Financial Director', 'Coordinates finance and administration, drawing on experience in service marketing, payment operations, customer relationships, and shipping.'],
+        ['Capt. Alegbeleye Oluwaseun Peter', 'Operations / Technical Director', 'Oversees vessel operations and brings more than 15 years of oil and gas experience, with training in navigation, maritime safety, and tanker operations.'],
+        ['Joy Ekpemi Yamah', 'Administrative Officer & Executive Assistant', 'Supports administrative operations, executive coordination, documentation, and communications. She holds a degree in International Relations from Caleb University.'],
+    ];
+@endphp
+
+<section id="management-team" class="bg-white pb-5" aria-labelledby="management-team-heading">
+    <div class="container">
+        <h2 id="management-team-heading" class="mb-4">Our management team</h2>
+        <div class="row">
+            @foreach ($managementTeam as [$name, $role, $bio])
+                <div class="col-md-6 mb-4">
+                    <article class="h-100 rounded bg-light p-4">
+                        <p class="primary-color font-weight-bold text-uppercase mb-2">{{ $role }}</p>
+                        <h3 class="h4 mb-2">{{ $name }}</h3>
+                        <p class="mb-0">{{ $bio }}</p>
+                    </article>
+                </div>
+            @endforeach
+        </div>
+    </div>
+</section>
 @endsection
 @section('page-scripts')
 @stop
