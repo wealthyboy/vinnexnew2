@@ -7,7 +7,7 @@
 @switch($section['id'])
 @case('hero')
 <header>
-    <div class="page-header min-vh-75 h-28 position-relative" style="background-image: url(/images/banners/vinnex_Services_ship_bunkering-3.jpg); background-position: top;" loading="lazy">
+    <div class="page-header min-vh-75 h-28 position-relative" style="background-image: url(/images/operations/bunkering-deck.webp); background-position: center 54%;" loading="lazy">
         <span class="position-absolute top-0 start-0 w-100 h-100  bg-black opacity-50"></span>
         <div class="container">
             <div class="row">
