@@ -21,6 +21,7 @@ return [
     'home_h1_18' => ['home', 'DOWNLOAD OUR BROCHURE'],
     'home_p_19' => ['home', 'Discover more about our services and offerings. Download our comprehensive brochure to get all the details you need.'],
     'home_a_20' => ['home', 'Download Our Brochure'],
+    'home_overview_label' => ['home', 'Ship Bunkering Services in Nigeria'],
     'about_h1_1' => ['about', 'About Us'],
     'about_a_2' => ['about', 'Home'],
     'about_li_3' => ['about', 'About Us'],

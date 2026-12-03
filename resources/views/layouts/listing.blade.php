@@ -14,7 +14,7 @@
          @include('_partials.header', ['show_logo' => true, 'show_book' => false])
       </nav>
 
-      <div style="background-color: #f8f5f4;" class="main  index-page">
+      <div style="background-color: #f8f5f4;" class="main  index-page" data-vinnex-page-content>
          @yield('content')
       </div>
 

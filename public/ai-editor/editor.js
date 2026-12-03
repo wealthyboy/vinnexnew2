@@ -18,14 +18,10 @@
   const modeNote = document.getElementById('vinnex-ai-note');
   const hint = form.querySelector('.vinnex-ai-hint');
   const undo = document.getElementById('vinnex-ai-undo');
-  const themeStylesheet = document.getElementById('vinnex-theme-stylesheet');
-  const style = document.createElement('style');
+  const style = document.getElementById('vinnex-theme-stylesheet') || document.createElement('style');
   const MAX_FILES = 5, MAX_SIZE = 10 * 1024 * 1024, MAX_TOTAL = 30 * 1024 * 1024;
   const allowed = /\.(pdf|png|jpe?g|webp|docx|txt)$/i;
-  const editHelp = root.dataset.page === 'home'
-    ? 'Edit text or styles, or add, move, or remove homepage sections. Changes go live immediately.'
-    : 'Edit this page’s text and site-wide styles. Changes go live immediately.';
-  const reloadNoticeKey = 'vinnex-ai-reload-notice:' + window.location.pathname;
+  const editHelp = 'Edit text, add, move, or remove sections on this page, or change site-wide styles. Changes go live immediately.';
   let attachments = [], csrf = '', loading = false, dragDepth = 0;
   let mode = 'edit', canUndo = false, version = null;
   const inputByMode = { edit: '', notes: '' };
@@ -40,28 +36,6 @@
     entry.textContent = text;
     log.appendChild(entry);
     scrollConversation();
-  }
-  function reloadChangedPage(result, notice) {
-    if (result.reload !== true) return false;
-    try {
-      window.sessionStorage.setItem(reloadNoticeKey, notice);
-    } catch {
-      // The layout can still refresh when browser storage is blocked.
-    }
-    window.location.reload();
-    return true;
-  }
-  function restoreReloadNotice() {
-    try {
-      const notice = window.sessionStorage.getItem(reloadNoticeKey);
-      window.sessionStorage.removeItem(reloadNoticeKey);
-      if (notice) {
-        setPanelOpen(true);
-        addMessage(notice, 'system');
-      }
-    } catch {
-      // There is no notice to restore when browser storage is blocked.
-    }
   }
   function setPanelOpen(open, moveFocus = false) {
     panel.hidden = !open;
@@ -181,9 +155,46 @@
     if (typeof result.css !== 'string') throw new Error('Refresh to see the current live page.');
     style.textContent = result.css;
     if (!style.isConnected) document.head.appendChild(style);
-    if (themeStylesheet) themeStylesheet.disabled = true;
     showLiveCopy(result.copy);
     canUndo = result.canUndo === true;
+  }
+  async function showPublishedChanges(result) {
+    showLiveTheme(result);
+    if (!Array.isArray(result.layoutChanged) || !result.layoutChanged.includes(root.dataset.page)) return;
+    try {
+      const current = document.querySelector('[data-vinnex-page-content]');
+      if (!current) throw new Error('Page content is unavailable.');
+      const url = new URL(window.location.href);
+      url.hash = '';
+      url.searchParams.set('_vinnex_layout', result.version);
+      const response = await fetch(url, { headers: { Accept: 'text/html' }, cache: 'no-store', credentials: 'same-origin', redirect: 'error' });
+      if (!response.ok) throw new Error('Could not load the published layout.');
+      const updated = new DOMParser().parseFromString(await response.text(), 'text/html').querySelector('[data-vinnex-page-content]');
+      if (!updated) throw new Error('Could not read the published layout.');
+
+      // Keep existing scripts (including structured data) and move unchanged
+      // elements so their event listeners and playback state survive reordering.
+      updated.querySelectorAll('script').forEach(node => node.remove());
+      const available = Array.from(current.children).filter(node => node.tagName !== 'SCRIPT');
+      const seen = new Set();
+      const nodes = Array.from(updated.children).map(node => {
+        const matching = available.find(old => !seen.has(old) && old.isEqualNode(node));
+        if (matching) {
+          seen.add(matching);
+          return matching;
+        }
+        return document.importNode(node, true);
+      });
+      let position = current.firstElementChild;
+      for (const node of nodes) {
+        while (position?.tagName === 'SCRIPT') position = position.nextElementSibling;
+        if (node !== position) current.insertBefore(node, position);
+        position = node.nextElementSibling;
+      }
+      available.filter(node => !seen.has(node)).forEach(node => node.remove());
+    } catch (_) {
+      addMessage('The edit was published, but this tab could not update its layout. Reopen the page to see it.', 'error');
+    }
   }
   async function applyLive(instruction) {
     const status = document.createElement('p');
@@ -194,11 +205,10 @@
     try {
       const result = await themeRequest('apply', { instruction, page: root.dataset.page, version });
       const notice = result.message || 'Live site updated.';
-      if (reloadChangedPage(result, notice)) return;
-      showLiveTheme(result);
       addMessage(instruction, 'user');
       addMessage(notice, 'system');
       if (message.value.trim() === instruction) message.value = '';
+      await showPublishedChanges(result);
     } finally {
       status.remove();
     }
@@ -209,9 +219,8 @@
     try {
       const result = await themeRequest('undo', { version });
       const notice = result.message || 'The last live change was undone.';
-      if (reloadChangedPage(result, notice)) return;
-      showLiveTheme(result);
       addMessage(notice, 'system');
+      await showPublishedChanges(result);
     } catch (error) { addMessage(error.message, 'error'); }
     finally { loading = false; updateSubmit(); }
   }
@@ -232,7 +241,6 @@
     finally { loading = false; updateSubmit(); }
   }
   setPanelOpen(!panel.hidden); updateSubmit();
-  restoreReloadNotice();
   if (!panel.hidden) loadEditor();
   toggle.addEventListener('click', () => { setPanelOpen(true, true); loadEditor(); });
   minimize.addEventListener('click', () => setPanelOpen(false, true));

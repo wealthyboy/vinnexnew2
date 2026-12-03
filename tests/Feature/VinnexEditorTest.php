@@ -62,11 +62,13 @@ class VinnexEditorTest extends TestCase
         $apply = ['action' => 'apply', 'page' => 'about', 'instruction' => 'Change the About headline and make headings bold', 'version' => $initial];
         $this->postJson('/website-editor/edit', $apply)->assertUnprocessable();
         $this->postJson('/website-editor/edit', $apply)->assertUnprocessable();
-        $result = $this->postJson('/website-editor/edit', $apply)->assertOk()->assertJsonPath('copy.about_h1_1', 'About the team')->assertJsonPath('reload', true);
+        $result = $this->postJson('/website-editor/edit', $apply)->assertOk()->assertJsonPath('copy.about_h1_1', 'About the team')
+            ->assertJsonPath('layoutChanged', [])->assertJsonPath('reload', true);
         $this->assertStringContainsString('font-weight:700', $result->json('css'));
         $this->postJson('/website-editor/edit', $apply)->assertStatus(409);
         $this->postJson('/website-editor/edit', ['action' => 'undo', 'version' => $result->json('version')])->assertOk()
-            ->assertJsonPath('canUndo', false)->assertJsonPath('css', '');
+            ->assertJsonPath('canUndo', false)->assertJsonPath('css', '')->assertJsonPath('layoutChanged', [])
+            ->assertJsonPath('copy.about_h1_1', VinnexEditor::catalog()['about_h1_1'][1]);
     }
 
     public function test_private_notes_accept_files_without_sending_anything_to_the_ai(): void
@@ -79,5 +81,67 @@ class VinnexEditorTest extends TestCase
         ], ['Accept' => 'application/json'])->assertCreated()->assertJsonPath('saved', true);
         $this->assertCount(1, Storage::disk('local')->files('vinnex-editor/uploads'));
         Http::assertNothingSent();
+    }
+
+    public function test_removing_the_overview_label_keeps_the_paragraph_and_does_not_need_the_worker(): void
+    {
+        config(['vinnex_editor.enabled' => true]);
+        Http::fake();
+        $this->withSession([VinnexEditor::SESSION => 'editor']);
+        $page = fn () => $this->view('ai-editor.home-overview')->assertSee('Ship bunkering involves the process of supplying fuel');
+        $original = 'Ship Bunkering Services in Nigeria';
+        $page()->assertSee('data-vinnex-copy="home_overview_label">'.$original.'</span>', false);
+        $result = $this->postJson('/website-editor/edit', [
+            'action' => 'apply', 'page' => 'home', 'instruction' => 'remove this part  '.$original, 'version' => 'initial',
+        ])->assertOk()->assertJsonPath('copy.home_overview_label', '')->assertJsonPath('layoutChanged', []);
+        VinnexEditor::state(true);
+        $page()->assertSee('data-vinnex-copy="home_overview_label"></span>', false);
+        $this->postJson('/website-editor/edit', ['action' => 'undo', 'version' => $result->json('version')])->assertOk()
+            ->assertJsonPath('copy.home_overview_label', $original);
+        Http::assertNothingSent();
+    }
+
+    public function test_no_op_does_not_repeat_a_misleading_worker_summary(): void
+    {
+        config(['vinnex_editor.enabled' => true, 'vinnex_editor.agent_token' => 'fixture-local-worker-token']);
+        Http::fake(['http://127.0.0.1:8787/*' => Http::response(['summary' => 'Removed requested wording.', 'settings' => []])]);
+        $this->withSession([VinnexEditor::SESSION => 'editor'])->postJson('/website-editor/edit', [
+            'action' => 'apply', 'page' => 'home', 'instruction' => 'Trim homepage text', 'version' => 'initial',
+        ])->assertOk()->assertJsonPath('version', 'initial')
+            ->assertJsonPath('message', 'No live change. No editable fields were changed.');
+    }
+
+    public function test_each_public_page_has_its_own_layout(): void
+    {
+        config(['vinnex_editor.enabled' => true, 'vinnex_editor.agent_token' => 'fixture-local-worker-token']);
+        $this->withSession([VinnexEditor::SESSION => 'editor']);
+        foreach (VinnexEditor::PAGE_SECTIONS as $page => $sections) {
+            $schema = VinnexEditor::schema($page);
+            $field = $page.'_sections';
+            $this->assertLessThanOrEqual(64, count($schema));
+            $this->assertSame($sections, $schema[$field]['builtins']);
+            $this->assertSame([$field], array_keys(array_filter($schema, static fn ($entry) => $entry['type'] === 'blocks')));
+        }
+        $before = VinnexEditor::defaults('contact');
+        $updated = [
+            $before[2],
+            ['kind' => 'text', 'id' => 'business-hours', 'title' => 'Business hours', 'body' => 'Open weekdays.'],
+            $before[0],
+        ];
+        $this->assertSame($updated, VinnexEditor::value($updated, VinnexEditor::schema('contact')['contact_sections']));
+        Http::fake(['http://127.0.0.1:8787/*' => Http::sequence()
+            ->push(['summary' => 'Invalid cross-page update', 'settings' => ['board_sections' => []]])
+            ->push(['summary' => 'Rearranged contact page', 'settings' => ['contact_sections' => $updated]])]);
+        $request = ['action' => 'apply', 'page' => 'contact', 'instruction' => 'Move contact information first, add business hours, remove breadcrumbs', 'version' => 'initial'];
+        $this->postJson('/website-editor/edit', $request)->assertUnprocessable();
+        $result = $this->postJson('/website-editor/edit', $request)->assertOk()->assertJsonPath('reload', true)
+            ->assertJsonPath('layoutChanged', ['contact']);
+        VinnexEditor::state(true);
+        $this->assertSame($updated, VinnexEditor::blocks('contact'));
+        $this->assertSame(VinnexEditor::defaults('board'), VinnexEditor::blocks('board'));
+        $this->postJson('/website-editor/edit', ['action' => 'undo', 'version' => $result->json('version')])->assertOk()
+            ->assertJsonPath('layoutChanged', ['contact']);
+        VinnexEditor::state(true);
+        $this->assertSame($before, VinnexEditor::blocks('contact'));
     }
 }

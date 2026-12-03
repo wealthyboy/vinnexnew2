@@ -1,27 +1,6 @@
 @extends('layouts.listing')
 @section('content')
 
-<header>
-    <div title="Vinnex Investment Services Limited (VISL) is an indigenous marine, energy & petroleum (E&P) services company incorporated and registered in June 2007 to carry out such businesses but not limited to the under listed. VISL is focused on products and services that have been structured to meet every one of your company’s/shipping needs such as the following:" class="page-header min-vh-75 h-28 position-relative" style="background-image: url(/images/banners/vinnex_Services_ship_bunkering-3.jpg); " loading="lazy">
-        <span class="position-absolute top-0 start-0 w-100 h-100  bg-black opacity-50"></span>
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-8 mx-auto text-white text-center">
-                    <h1 class="title text-white" data-vinnex-copy="services_h1_1">{{ \App\Support\VinnexEditor::text('services_h1_1') }}</h1>
-                </div>
-            </div>
-        </div>
-    </div>
-</header>
-<div class="">
-    <nav class="breadcrumbs" aria-label="breadcrumb">
-        <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="/" data-vinnex-copy="services_a_2">{{ \App\Support\VinnexEditor::text('services_a_2') }}</a></li>
-            <li class="breadcrumb-item"><a href="/our-services/" data-vinnex-copy="services_a_3">{{ \App\Support\VinnexEditor::text('services_a_3') }}</a></li>
-        </ol>
-    </nav>
-</div>
-
 @php
     $availableServices = ['diesel-bunker-supply', 'fresh-water-supply', 'ship-to-ship-operation', 'marine-security-services'];
     $legacyServiceSlugs = [
@@ -39,6 +18,35 @@
     }
 @endphp
 
+@foreach(\App\Support\VinnexEditor::blocks('services') as $section)
+@if($section['kind'] === 'builtin')
+@switch($section['id'])
+@case('hero')
+<header>
+    <div title="Vinnex Investment Services Limited (VISL) is an indigenous marine, energy & petroleum (E&P) services company incorporated and registered in June 2007 to carry out such businesses but not limited to the under listed. VISL is focused on products and services that have been structured to meet every one of your company’s/shipping needs such as the following:" class="page-header min-vh-75 h-28 position-relative" style="background-image: url(/images/banners/vinnex_Services_ship_bunkering-3.jpg); " loading="lazy">
+        <span class="position-absolute top-0 start-0 w-100 h-100  bg-black opacity-50"></span>
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8 mx-auto text-white text-center">
+                    <h1 class="title text-white" data-vinnex-copy="services_h1_1">{{ \App\Support\VinnexEditor::text('services_h1_1') }}</h1>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+@break
+@case('breadcrumbs')
+<div class="">
+    <nav class="breadcrumbs" aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="/" data-vinnex-copy="services_a_2">{{ \App\Support\VinnexEditor::text('services_a_2') }}</a></li>
+            <li class="breadcrumb-item"><a href="/our-services/" data-vinnex-copy="services_a_3">{{ \App\Support\VinnexEditor::text('services_a_3') }}</a></li>
+        </ol>
+    </nav>
+</div>
+
+@break
+@case('details')
 <div id="service-details" style="background-color: #fff;">
     <div class="container" itemscope itemtype="https://schema.org/Service">
         <div class="row">
@@ -96,4 +104,10 @@
     </div>
 </div>
 
+@break
+@endswitch
+@else
+@include('ai-editor.content-section')
+@endif
+@endforeach
 @endsection

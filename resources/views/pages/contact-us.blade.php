@@ -2,6 +2,10 @@
 @section('content')
 
 
+@foreach(\App\Support\VinnexEditor::blocks('contact') as $section)
+@if($section['kind'] === 'builtin')
+@switch($section['id'])
+@case('hero')
 <header>
     <div class="page-header min-vh-75 h-28 position-relative" style="background-image: url(/images/banners/vinnex_Services_ship_bunkering-3.jpg); background-position: top;" loading="lazy">
         <span class="position-absolute top-0 start-0 w-100 h-100  bg-black opacity-50"></span>
@@ -14,6 +18,8 @@
         </div>
     </div>
 </header>
+@break
+@case('breadcrumbs')
 <div class="">
     <nav class="breadcrumbs" aria-label="breadcrumb">
         <ol class="breadcrumb mb-0">
@@ -23,6 +29,8 @@
     </nav>
 </div>
 
+@break
+@case('details')
 <div class="" style="background-color: #fff;">
     <div class="container" itemscope itemtype="https://schema.org/Service">
         <div class="row">
@@ -46,6 +54,12 @@
 
 
 
+@break
+@endswitch
+@else
+@include('ai-editor.content-section')
+@endif
+@endforeach
 @endsection
 @section('page-scripts')
 @stop

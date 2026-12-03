@@ -11,7 +11,7 @@
         <button id="vinnex-ai-mode-edit" type="button" aria-pressed="true">Live edit</button>
         <button id="vinnex-ai-mode-notes" type="button" aria-pressed="false">Notes &amp; files</button>
       </div>
-      <p id="vinnex-ai-note" class="vinnex-ai-note">Edit text on this page or change site-wide styles. Add, move, or remove sections from the homepage only. Changes go live immediately.</p>
+      <p id="vinnex-ai-note" class="vinnex-ai-note">Edit text, add, move, or remove sections on this page, or change site-wide styles. Changes go live immediately.</p>
       <div id="vinnex-ai-messages" role="log" aria-live="polite"></div>
       <form id="vinnex-ai-form" enctype="multipart/form-data">
         <div id="vinnex-ai-dropzone" class="vinnex-ai-composer" aria-label="Message composer; drop files here to attach">
@@ -37,4 +37,4 @@
       </div>
     </section>
 </div>
-<script src="/ai-editor/editor.js?v=1" defer></script>
+<script src="/ai-editor/editor.js?v=3" defer></script>

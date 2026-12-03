@@ -12,6 +12,13 @@ final class VinnexEditor
     public const SESSION = 'vinnex_editor_user';
     public const PAGES = ['/' => 'home', 'home' => 'home', 'ship-bunker-services-in-nigeria' => 'home', 'about-us' => 'about', 'our-services' => 'services', 'board-of-directors' => 'board', 'contact-us' => 'contact'];
     public const SECTIONS = ['hero' => 'Hero banner', 'seo' => 'Ship bunkering overview (required)', 'intro' => 'About Vinnex', 'services' => 'Our services', 'clients' => 'Clients', 'contact' => 'Contact', 'brochure' => 'Brochure'];
+    public const PAGE_SECTIONS = [
+        'home' => self::SECTIONS,
+        'about' => ['hero' => 'About page banner', 'breadcrumbs' => 'Breadcrumb navigation', 'profile' => 'Company profile, objectives, mission, vision and safety policy'],
+        'services' => ['hero' => 'Services page banner', 'breadcrumbs' => 'Breadcrumb navigation', 'details' => 'Service navigation and details'],
+        'board' => ['hero' => 'Board page banner', 'breadcrumbs' => 'Breadcrumb navigation', 'members' => 'Board member profiles'],
+        'contact' => ['hero' => 'Contact page banner', 'breadcrumbs' => 'Breadcrumb navigation', 'details' => 'Contact information'],
+    ];
 
     public static function page(string $path): ?string
     {
@@ -23,9 +30,9 @@ final class VinnexEditor
         return config('vinnex_editor.storage', storage_path('app/vinnex-editor'));
     }
 
-    public static function defaults(): array
+    public static function defaults(string $page = 'home'): array
     {
-        return array_map(static fn ($id) => ['kind' => 'builtin', 'id' => $id, 'title' => null, 'body' => null], array_keys(self::SECTIONS));
+        return array_map(static fn ($id) => ['kind' => 'builtin', 'id' => $id, 'title' => null, 'body' => null], array_keys(self::PAGE_SECTIONS[$page]));
     }
 
     public static function catalog(): array
@@ -52,8 +59,13 @@ final class VinnexEditor
             $fields[$key] = ['label' => 'Vinnex '.$scope.' visible text', 'type' => 'copy', 'maxLength' => 480, 'default' => $text];
             $weights[$key.'_weight'] = ['label' => 'Font weight of: '.Str::limit($text, 95), 'type' => 'pixels', 'min' => 100, 'max' => 900];
         }
-        if ($page === null || $page === 'home') {
-            $fields['home_sections'] = ['label' => 'Homepage section layout', 'type' => 'blocks', 'builtins' => self::SECTIONS, 'default' => self::defaults()];
+        if (isset($fields['home_overview_label'])) {
+            $fields['home_overview_label']['label'] = 'Visible label immediately before the ship bunkering overview paragraph (empty text removes only the label)';
+        }
+        foreach (self::PAGE_SECTIONS as $scope => $sections) {
+            if ($page !== null && $scope !== $page) continue;
+            $fields[$scope.'_sections'] = ['label' => 'Vinnex '.$scope.' page section layout', 'type' => 'blocks',
+                'builtins' => $sections, 'default' => self::defaults($scope), 'required_ids' => $scope === 'home' ? ['seo'] : []];
         }
         if ($page === null) return $fields + $weights;
         // The existing worker accepts at most 64 fields. Keep all copy fields
@@ -98,9 +110,18 @@ final class VinnexEditor
         return self::publicSettings()[$key] ?? (self::catalog()[$key][1] ?? '');
     }
 
-    public static function blocks(): array
+    public static function exactCopyRemoval(string $page, string $instruction, array $settings): ?array
     {
-        return self::publicSettings()['home_sections'] ?? self::defaults();
+        if ($page !== 'home' || !preg_match('/\Aremove\s+(?:(?:this part|the label)\s+)?["“]?([^"”]+?)["”]?\.?\z/iu', trim($instruction), $match)) return null;
+        $key = 'home_overview_label';
+        $label = $settings[$key] ?? (self::catalog()[$key][1] ?? '');
+        if ($label === '' || strcasecmp($label, trim($match[1])) !== 0) return null;
+        return ['summary' => 'Removed the visible overview label. The paragraph and SEO metadata were left unchanged.', 'settings' => [$key => '']];
+    }
+
+    public static function blocks(string $page = 'home'): array
+    {
+        return self::publicSettings()[$page.'_sections'] ?? self::defaults($page);
     }
 
     public static function publicCss(): string
@@ -150,9 +171,9 @@ final class VinnexEditor
                 if (!is_string($id) || !preg_match('/\A[a-z][a-z0-9-]{0,39}\z/', $id) || isset($seen[$id])) throw new InvalidArgumentException('Invalid section.');
                 $seen[$id] = true;
                 $kind = $block['kind'] ?? null;
-                if ($kind === 'builtin' && isset(self::SECTIONS[$id])) {
+                if ($kind === 'builtin' && isset($field['builtins'][$id])) {
                     $out[] = ['kind' => 'builtin', 'id' => $id, 'title' => null, 'body' => null];
-                } elseif (in_array($kind, ['text', 'callout'], true) && !isset(self::SECTIONS[$id])) {
+                } elseif (in_array($kind, ['text', 'callout'], true) && !isset($field['builtins'][$id])) {
                     $title = self::value($block['title'] ?? null, ['type' => 'copy', 'maxLength' => 90]);
                     $body = self::value($block['body'] ?? null, ['type' => 'copy', 'maxLength' => 480]);
                     if ($title === '' || $body === '') throw new InvalidArgumentException('New sections need a title and body.');
@@ -161,7 +182,9 @@ final class VinnexEditor
                     throw new InvalidArgumentException('Unsupported section.');
                 }
             }
-            if (!isset($seen['seo'])) throw new InvalidArgumentException('The ship bunkering overview must stay on the homepage.');
+            foreach ($field['required_ids'] as $required) {
+                if (!isset($seen[$required])) throw new InvalidArgumentException('The ship bunkering overview must stay on the homepage.');
+            }
             return $out;
         }
         throw new InvalidArgumentException('Invalid or unsupported editor value.');

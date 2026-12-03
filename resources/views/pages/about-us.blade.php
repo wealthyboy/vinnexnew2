@@ -1,6 +1,10 @@
 @extends('layouts.listing')
 @section('content')
 
+@foreach(\App\Support\VinnexEditor::blocks('about') as $section)
+@if($section['kind'] === 'builtin')
+@switch($section['id'])
+@case('hero')
 <header>
     <div title="Vinnex Investment Services Limited (VISL) is an indigenous marine, energy &amp; petroleum (E&amp;P) services company incorporated and registered in June 2007 to carry out such businesses but not limited to the under listed. VISL is focused on products and services that have been structured to meet every one of your company’s/shipping needs such as the following:" class="page-header min-vh-75 h-28 position-relative" style="background-image: url(/images/banners/vinnex_Services_ship_bunkering-3.jpg); " loading="lazy">
         <span class="position-absolute top-0 start-0 w-100 h-100 bg-black opacity-50"></span>
@@ -14,6 +18,8 @@
     </div>
 </header>
 
+@break
+@case('breadcrumbs')
 <nav class="breadcrumbs" aria-label="breadcrumb">
     <ol class="breadcrumb mb-0">
         <li class="breadcrumb-item"><a href="/" data-vinnex-copy="about_a_2">{{ \App\Support\VinnexEditor::text('about_a_2') }}</a></li>
@@ -21,6 +27,8 @@
     </ol>
 </nav>
 
+@break
+@case('profile')
 <div style="background-color: #fff;">
     <div class="container">
 
@@ -176,6 +184,12 @@
 
 
 
+@break
+@endswitch
+@else
+@include('ai-editor.content-section')
+@endif
+@endforeach
 @endsection
 @section('page-scripts')
 @stop

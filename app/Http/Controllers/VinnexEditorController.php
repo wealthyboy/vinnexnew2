@@ -94,7 +94,8 @@ final class VinnexEditorController extends Controller
         return [
             'ok' => true, 'version' => $state['version'], 'canUndo' => (bool) $state['history'],
             'css' => VinnexEditor::css($state['settings']),
-            'copy' => (object) array_intersect_key($state['settings'], VinnexEditor::catalog()),
+            'copy' => (object) array_replace(array_map(static fn ($entry) => $entry[1], VinnexEditor::catalog()),
+                array_intersect_key($state['settings'], VinnexEditor::catalog())),
         ];
     }
 
@@ -121,14 +122,15 @@ final class VinnexEditorController extends Controller
                     return $this->reply(['error' => 'Enter a valid instruction for an editable page.'], 422);
                 }
                 $schema = VinnexEditor::schema($page, $instruction);
-                $proposal = $editor->propose($instruction, $current['settings'], $schema);
+                $proposal = VinnexEditor::exactCopyRemoval($page, $instruction, $current['settings'])
+                    ?? $editor->propose($instruction, $current['settings'], $schema);
                 $changes = [];
                 foreach ($proposal['settings'] as $key => $value) {
                     if (!isset($schema[$key])) throw new InvalidArgumentException('The edit is outside this page’s supported fields.');
                     $value = VinnexEditor::value($value, $schema[$key]);
                     if ($value !== ($current['settings'][$key] ?? $schema[$key]['default'] ?? null)) $changes[$key] = $value;
                 }
-                if (!$changes) return $this->reply($this->payload($current) + ['message' => 'No live change. '.$proposal['summary']]);
+                if (!$changes) return $this->reply($this->payload($current) + ['message' => 'No live change. No editable fields were changed.']);
                 $next = VinnexEditor::update($version, static function (array $state) use ($changes): array {
                     $state['history'][] = $state['settings'];
                     $state['history'] = array_slice($state['history'], -15);
@@ -140,7 +142,13 @@ final class VinnexEditorController extends Controller
                 return $this->reply(['error' => 'Unsupported editor action.'], 422);
             }
             if (!$next) return $this->reply(['error' => 'The site changed. Reload before applying another edit.'], 409);
-            return $this->reply($this->payload($next) + ['message' => $message, 'reload' => true]);
+            $layouts = [];
+            foreach (VinnexEditor::PAGE_SECTIONS as $scope => $sections) {
+                $key = $scope.'_sections';
+                $default = VinnexEditor::defaults($scope);
+                if (($current['settings'][$key] ?? $default) !== ($next['settings'][$key] ?? $default)) $layouts[] = $scope;
+            }
+            return $this->reply($this->payload($next) + ['message' => $message, 'layoutChanged' => $layouts, 'reload' => true]);
         } catch (InvalidArgumentException $error) {
             return $this->reply(['error' => $error->getMessage().' No live change was made.'], 422);
         } catch (\Throwable $error) {

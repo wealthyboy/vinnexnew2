@@ -1,7 +1,7 @@
 # Vinnex website editor
 
 The editor is mounted on Home, About, Services, Board, and Contact. It publishes
-allowlisted copy and style settings and supported homepage layouts without writing
+allowlisted copy and style settings and sections on each supported public page without writing
 PHP, JavaScript, SEO metadata, or source templates at runtime.
 
 The signed-in panel opens after a successful login at `/website-editor/login`.
