@@ -20,12 +20,19 @@ final class VinnexEditor
 
     public static function directory(): string
     {
-        return config('vinnex_editor.storage');
+        return config('vinnex_editor.storage', storage_path('app/vinnex-editor'));
     }
 
     public static function defaults(): array
     {
         return array_map(static fn ($id) => ['kind' => 'builtin', 'id' => $id, 'title' => null, 'body' => null], array_keys(self::SECTIONS));
+    }
+
+    public static function catalog(): array
+    {
+        // Keep the original public copy visible even between a code pull and
+        // regeneration of Laravel's configuration cache.
+        return config('vinnex_editor_copy') ?? require config_path('vinnex_editor_copy.php');
     }
 
     public static function schema(?string $page = null, string $instruction = ''): array
@@ -40,7 +47,7 @@ final class VinnexEditor
             'button_radius' => ['label' => 'Site-wide button corner radius', 'type' => 'pixels', 'min' => 0, 'max' => 32],
         ];
         $weights = [];
-        foreach (config('vinnex_editor_copy', []) as $key => [$scope, $text]) {
+        foreach (self::catalog() as $key => [$scope, $text]) {
             if ($page !== null && $page !== $scope) continue;
             $fields[$key] = ['label' => 'Vinnex '.$scope.' visible text', 'type' => 'copy', 'maxLength' => 480, 'default' => $text];
             $weights[$key.'_weight'] = ['label' => 'Font weight of: '.Str::limit($text, 95), 'type' => 'pixels', 'min' => 100, 'max' => 900];
@@ -53,7 +60,7 @@ final class VinnexEditor
         // and prefer weights for text explicitly mentioned in the instruction.
         uksort($weights, static function ($first, $second) use ($instruction) {
             $score = static function ($key) use ($instruction) {
-                $copy = config('vinnex_editor_copy.'.substr($key, 0, -7).'.1', '');
+                $copy = self::catalog()[substr($key, 0, -7)][1] ?? '';
                 return ($copy !== '' && stripos($instruction, $copy) !== false ? 2 : 0) + (preg_match('/_h[1-6]_/', $key) ? 1 : 0);
             };
             return $score($second) <=> $score($first);
@@ -88,7 +95,7 @@ final class VinnexEditor
 
     public static function text(string $key): string
     {
-        return self::publicSettings()[$key] ?? config('vinnex_editor_copy.'.$key.'.1', '');
+        return self::publicSettings()[$key] ?? (self::catalog()[$key][1] ?? '');
     }
 
     public static function blocks(): array
@@ -112,7 +119,7 @@ final class VinnexEditor
             'body_weight' => ['#app p', 'font-weight'],
             'button_radius' => ['#app .btn', 'border-radius'],
         ];
-        foreach (config('vinnex_editor_copy', []) as $key => $copy) {
+        foreach (self::catalog() as $key => $copy) {
             $rules[$key.'_weight'] = ['#app [data-vinnex-copy="'.$key.'"]', 'font-weight'];
         }
         $schema = self::schema();

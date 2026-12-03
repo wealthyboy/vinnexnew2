@@ -94,7 +94,7 @@ final class VinnexEditorController extends Controller
         return [
             'ok' => true, 'version' => $state['version'], 'canUndo' => (bool) $state['history'],
             'css' => VinnexEditor::css($state['settings']),
-            'copy' => (object) array_intersect_key($state['settings'], config('vinnex_editor_copy')),
+            'copy' => (object) array_intersect_key($state['settings'], VinnexEditor::catalog()),
         ];
     }
 
