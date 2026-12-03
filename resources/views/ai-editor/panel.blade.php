@@ -37,4 +37,4 @@
       </div>
     </section>
 </div>
-<script src="/ai-editor/editor.js?v=4" defer></script>
+<script src="/ai-editor/editor.js?v=5" defer></script>

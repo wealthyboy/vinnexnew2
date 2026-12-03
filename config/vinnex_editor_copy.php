@@ -22,6 +22,8 @@ return [
     'home_p_19' => ['home', 'Discover more about our services and offerings. Download our comprehensive brochure to get all the details you need.'],
     'home_a_20' => ['home', 'Download Our Brochure'],
     'home_overview_label' => ['home', 'Ship Bunkering Services in Nigeria'],
+    'home_overview_body_1' => ['home', "Ship bunkering involves the process of supplying fuel, known as bunker, to ships for their operations. This includes the logistics of loading the fuel onto the vessel and distributing it among the ship's various tanks. Ships typically require different grades of oil to support their daily functions. The act of delivering oil to a ship is what is known as bunkering."],
+    'home_overview_body_2' => ['home', 'In Nigeria, ship bunkering services encompass a range of components. These services are typically carried out at port locations and utilize either truck lorries or bunker barges equipped with modern techniques to handle heavy traffic efficiently.'],
     'about_h1_1' => ['about', 'About Us'],
     'about_a_2' => ['about', 'Home'],
     'about_li_3' => ['about', 'About Us'],

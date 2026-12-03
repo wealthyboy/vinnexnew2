@@ -118,6 +118,31 @@ class VinnexEditorTest extends TestCase
             ->assertJsonPath('message', 'No live change. No editable fields were changed.');
     }
 
+    public function test_pasted_homepage_overview_removal_hides_the_empty_area_and_supports_undo(): void
+    {
+        config(['vinnex_editor.enabled' => true]);
+        Http::fake();
+        $this->withSession([VinnexEditor::SESSION => 'editor']);
+        $label = 'Ship Bunkering Services in Nigeria';
+        $apply = fn ($text, $version) => $this->postJson('/website-editor/edit', [
+            'action' => 'apply', 'page' => 'home', 'instruction' => 'REMOVE  '.$text, 'version' => $version,
+        ])->assertOk();
+        $catalog = VinnexEditor::catalog();
+        $first = $catalog['home_overview_body_1'][1];
+        $second = $catalog['home_overview_body_2'][1];
+        $labelEdit = $apply($label, 'initial');
+        $result = $apply(str_replace("'", '’', $first)."\n\n".$second, $labelEdit->json('version'))
+            ->assertJsonPath('copy.home_overview_body_1', '')->assertJsonPath('copy.home_overview_body_2', '')
+            ->assertJsonPath('copy.home_overview_label', '')->assertJsonPath('layoutChanged', []);
+        VinnexEditor::state(true);
+        $this->view('ai-editor.home-overview')->assertDontSee($first)->assertDontSee($second)
+            ->assertSee('data-vinnex-hide-empty  hidden', false);
+        $this->postJson('/website-editor/edit', ['action' => 'undo', 'version' => $result->json('version')])->assertOk()
+            ->assertJsonPath('copy.home_overview_body_1', $first)->assertJsonPath('copy.home_overview_body_2', $second)
+            ->assertJsonPath('copy.home_overview_label', '');
+        Http::assertNothingSent();
+    }
+
     public function test_free_form_prompts_reach_the_worker_and_empty_copy_does_not_break_follow_up_edits(): void
     {
         config(['vinnex_editor.enabled' => true, 'vinnex_editor.agent_token' => 'fixture-local-worker-token']);

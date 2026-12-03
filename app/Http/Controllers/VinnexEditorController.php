@@ -122,8 +122,8 @@ final class VinnexEditorController extends Controller
                     return $this->reply(['error' => 'Enter a valid instruction for an editable page.'], 422);
                 }
                 $schema = VinnexEditor::schema($page, $instruction);
-                $proposal = VinnexEditor::exactCopyRemoval($page, $instruction, $current['settings'])
-                    ?? $editor->propose($instruction, $current['settings'], $schema);
+                $exact = VinnexEditor::exactCopyRemoval($page, $instruction, $current['settings']);
+                $proposal = $exact ?? $editor->propose($instruction, $current['settings'], $schema);
                 $changes = [];
                 foreach ($proposal['settings'] as $key => $value) {
                     if (!isset($schema[$key])) throw new InvalidArgumentException('The edit is outside this page’s supported fields.');
@@ -137,7 +137,8 @@ final class VinnexEditorController extends Controller
                     $state['settings'] = array_replace($state['settings'], $changes);
                     return $state;
                 });
-                $message = 'Published live. '.$proposal['summary'];
+                $count = count($changes);
+                $message = 'Published live. '.($exact ? $exact['summary'] : "Updated {$count} ".($count === 1 ? 'editable field.' : 'editable fields.'));
             } else {
                 return $this->reply(['error' => 'Unsupported editor action.'], 422);
             }

@@ -150,6 +150,9 @@
         element.textContent = copy[key];
       }
     });
+    document.querySelectorAll('[data-vinnex-hide-empty]').forEach(section => {
+      section.hidden = !Array.from(section.querySelectorAll('[data-vinnex-copy]')).some(element => element.textContent.trim());
+    });
   }
   function showLiveTheme(result) {
     if (typeof result.css !== 'string') throw new Error('Refresh to see the current live page.');

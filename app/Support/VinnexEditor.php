@@ -65,6 +65,10 @@ final class VinnexEditor
         }
         if (isset($fields['home_overview_label'])) {
             $fields['home_overview_label']['label'] = 'Visible label immediately before the ship bunkering overview paragraph (empty text removes only the label)';
+            if (isset($fields['home_overview_body_1'])) {
+                $fields['home_overview_body_1']['label'] = 'First part of the homepage ship bunkering overview paragraph (starts “Ship bunkering involves”)';
+                $fields['home_overview_body_2']['label'] = 'Second part of the homepage ship bunkering overview paragraph (starts “In Nigeria”)';
+            }
         }
         foreach (self::PAGE_SECTIONS as $scope => $sections) {
             if ($page !== null && $scope !== $page) continue;
@@ -116,15 +120,32 @@ final class VinnexEditor
 
     public static function exactCopyRemoval(string $page, string $instruction, array $settings): ?array
     {
-        if ($page !== 'home' || !preg_match('/\Aremove\s+(?:(?:this|the)\s+(?:part|label|text|heading)\s*:?\s+)?["“]?([^"”]+?)["”]?\.?\z/iu', trim($instruction), $match)) return null;
-        $key = 'home_overview_label';
-        $default = self::catalog()[$key][1] ?? '';
-        $label = $settings[$key] ?? $default;
-        $target = trim($match[1]);
-        $isDefaultLabel = $default !== '' && ($label === $default || $label === '') &&
-            (strcasecmp($target, $default) === 0 || strcasecmp($target, 'Ship Bunkering Services') === 0);
-        if (!$isDefaultLabel && ($label === '' || strcasecmp($label, $target) !== 0)) return null;
-        return ['summary' => 'Removed the visible overview label. The paragraph and SEO metadata were left unchanged.', 'settings' => [$key => '']];
+        if (!preg_match('/\A(?:remove|delete)\s+(?:(?:this|the)\s+(?:part|label|text|heading|paragraph)\s*:?\s+)?(.+)\z/isu', trim($instruction), $match)) return null;
+        $normalize = static fn (string $text) => Str::lower(trim(preg_replace('/\s+/u', ' ', str_replace(['‘', '’', '“', '”'], ["'", "'", '"', '"'], $text)) ?? '', " \t\r\n.\""));
+        $target = $normalize($match[1]);
+        if ($target === '') return null;
+        $catalog = self::catalog();
+        $keys = [];
+        foreach ($catalog as $key => [$scope, $default]) {
+            if ($scope !== $page) continue;
+            $current = $settings[$key] ?? $default;
+            if ($current !== '' && $normalize($current) === $target) $keys[] = $key;
+        }
+        if ($page === 'home') {
+            $bodyKeys = ['home_overview_body_1', 'home_overview_body_2'];
+            $parts = array_map(static fn ($key) => $settings[$key] ?? ($catalog[$key][1] ?? ''), $bodyKeys);
+            if ($parts[0] !== '' && $parts[1] !== '' && $target === $normalize(implode(' ', $parts))) {
+                if ($keys) return null;
+                $keys = $bodyKeys;
+            }
+            $labelKey = 'home_overview_label';
+            $default = $catalog[$labelKey][1] ?? '';
+            $label = $settings[$labelKey] ?? $default;
+            if (!$keys && $default !== '' && ($label === $default || $label === '') &&
+                in_array($target, [$normalize($default), 'ship bunkering services'], true)) $keys = [$labelKey];
+        }
+        if (!$keys || (count($keys) > 1 && $keys !== ($bodyKeys ?? []))) return null;
+        return ['summary' => 'Removed the matching visible text. SEO metadata was left unchanged.', 'settings' => array_fill_keys($keys, '')];
     }
 
     public static function blocks(string $page = 'home'): array
